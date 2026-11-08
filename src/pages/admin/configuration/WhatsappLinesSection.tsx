@@ -27,7 +27,7 @@ interface UserOption {
 }
 
 const LINE_HELP: Record<WhatsappLine['code'], string> = {
-  ADMIN: 'Evolution (instancia admin). Los ADMIN hablan con Polo; cualquier cliente pasa al flujo de clientes.',
+  ADMIN: 'Evolution (instancia admin). Solo para administradores: aquí responde Polo. Los clientes NO se atienden por este número.',
   EMPRESA: 'WhatsApp Cloud API dentro de Chatwoot. Número comercial principal y único para avisos masivos.',
   ASESOR: 'Evolution (instancia asesor). Número actual del asesor: se captura todo y el bot se pausa si él responde.',
 };
@@ -149,6 +149,8 @@ export default function WhatsappLinesSection() {
                   onChange={(e) => patchLocal(line.id, { phoneE164: e.target.value })}
                 />
               </div>
+              {line.code !== 'ADMIN' && (
+              <>
               <div>
                 <label className="block text-xs font-medium text-gray-600 mb-1">Asesor dueño de la línea</label>
                 <select
@@ -204,6 +206,8 @@ export default function WhatsappLinesSection() {
                   />
                   Guardar también los mensajes que se envían desde el celular
                 </label>
+              )}
+              </>
               )}
             </div>
 
