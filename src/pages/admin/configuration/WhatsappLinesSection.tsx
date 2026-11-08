@@ -92,14 +92,14 @@ export default function WhatsappLinesSection() {
     }
   };
 
-  if (loading) return null;
-  if (!lines.length) return null;
+  if (loading) return <p className="text-sm text-gray-500">Cargando líneas de WhatsApp…</p>;
+  if (!lines.length) return <p className="text-sm text-gray-500">No hay líneas de WhatsApp configuradas.</p>;
 
   const input =
     'w-full p-2 border border-gray-300 rounded-md text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 disabled:bg-gray-100';
 
   return (
-    <div className="bg-white rounded-xl shadow-sm p-6 max-w-4xl mt-6">
+    <div>
       <h3 className="text-lg font-semibold text-gray-800 mb-1 pb-2 border-b flex items-center gap-2">
         <MessageCircle size={20} /> Líneas de WhatsApp
       </h3>

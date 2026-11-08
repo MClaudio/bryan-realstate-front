@@ -2,11 +2,32 @@ import { useState, useEffect } from 'react';
 import { Can } from '../../../components/common/Can';
 import { useForm } from 'react-hook-form';
 import api, { resolveFileUrl } from '../../../services/api';
-import { Save, Building, Phone, Mail, Globe, Upload } from 'lucide-react';
+import { Save, Building, Phone, Mail, Globe, Upload, Share2, MessageCircle, Bot, CalendarClock, BookOpen, ShieldAlert, type LucideIcon } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
 import { alertError, alertConfirm, toastSuccess, toastError } from '../../../utils/alerts';
 import WhatsappLinesSection from './WhatsappLinesSection';
+import AgentSettingsSection, { type AgentView } from './AgentSettingsSection';
+
+type ConfigTab = 'empresa' | 'contacto' | 'whatsapp' | AgentView;
+
+/** Tabs de Configuración, agrupadas por tema. */
+const CONFIG_TABS: { id: ConfigTab; label: string; shortLabel: string; icon: LucideIcon }[] = [
+  { id: 'empresa', label: 'Empresa', shortLabel: 'Empresa', icon: Building },
+  { id: 'contacto', label: 'Contacto y redes', shortLabel: 'Contacto', icon: Share2 },
+  { id: 'whatsapp', label: 'Líneas de WhatsApp', shortLabel: 'WhatsApp', icon: MessageCircle },
+  { id: 'agent', label: 'Agente IA', shortLabel: 'Agente', icon: Bot },
+  { id: 'schedule', label: 'Agenda de visitas', shortLabel: 'Agenda', icon: CalendarClock },
+  { id: 'faq', label: 'Información para el agente', shortLabel: 'Info IA', icon: BookOpen },
+  { id: 'audit', label: 'Auditoría IA', shortLabel: 'Auditoría', icon: ShieldAlert },
+];
+const AGENT_TABS: ConfigTab[] = ['agent', 'schedule', 'faq', 'audit'];
 
 export const ConfigurationPage = () => {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const tabParam = searchParams.get('tab') as ConfigTab | null;
+  const activeTab: ConfigTab = CONFIG_TABS.some((t) => t.id === tabParam) ? (tabParam as ConfigTab) : 'empresa';
+  const setActiveTab = (tab: ConfigTab) => setSearchParams(tab === 'empresa' ? {} : { tab }, { replace: true });
+  const isAgentTab = AGENT_TABS.includes(activeTab);
   const [loading, setLoading] = useState(false);
   const [initialLoading, setInitialLoading] = useState(true);
   const [logoFile, setLogoFile] = useState<File | null>(null);
@@ -174,6 +195,13 @@ export const ConfigurationPage = () => {
     }
   };
 
+  // Si falta un campo obligatorio de otra tab, se salta a esa tab para que se vea el error.
+  const onInvalid = (errs: Record<string, unknown>) => {
+    const empresaFields = ['companyName', 'businessName', 'ruc'];
+    setActiveTab(Object.keys(errs).some((k) => empresaFields.includes(k)) ? 'empresa' : 'contacto');
+    toastError('Revisa los campos marcados');
+  };
+
   if (initialLoading) {
     return (
       <div className="p-8 text-center">
@@ -188,7 +216,7 @@ export const ConfigurationPage = () => {
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-bold text-gray-800">Configuración de la Empresa</h1>
+        <h1 className="text-2xl font-bold text-gray-800">Configuración</h1>
         <div className="text-sm text-gray-500">
           {logoFile && (
             <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
@@ -199,8 +227,36 @@ export const ConfigurationPage = () => {
         </div>
       </div>
 
-      <form onSubmit={handleSubmit(onSubmit)} className="bg-white rounded-xl shadow-sm p-6 max-w-4xl">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+      <div className="bg-white rounded-xl shadow-sm border border-gray-200 max-w-5xl">
+        <div className="border-b border-gray-200 bg-gray-50 px-2 sm:px-4 md:px-6 rounded-t-xl">
+          <nav className="-mb-px flex overflow-x-auto" aria-label="Secciones de configuración">
+            {CONFIG_TABS.map((tab) => {
+              const Icon = tab.icon;
+              const isActive = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveTab(tab.id)}
+                  aria-current={isActive ? 'page' : undefined}
+                  className={`group relative min-w-fit flex items-center gap-2 px-2 sm:px-3 md:px-4 py-3 sm:py-4 border-b-2 font-medium text-sm whitespace-nowrap transition-all duration-200 ${
+                    isActive
+                      ? 'border-blue-600 text-blue-600 bg-white shadow-sm'
+                      : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 hover:bg-white/50'
+                  }`}
+                >
+                  <Icon className={`w-4 h-4 sm:w-5 sm:h-5 shrink-0 transition-transform duration-200 ${isActive ? 'scale-110' : 'group-hover:scale-105'}`} />
+                  <span className="hidden md:inline">{tab.label}</span>
+                  <span className="md:hidden">{tab.shortLabel}</span>
+                </button>
+              );
+            })}
+          </nav>
+        </div>
+
+        <div className="p-6">
+      <form onSubmit={handleSubmit(onSubmit, onInvalid)} className={activeTab === 'empresa' || activeTab === 'contacto' ? 'block' : 'hidden'}>
+        <div className={activeTab === 'empresa' ? 'grid grid-cols-1 md:grid-cols-2 gap-8' : 'hidden'}>
           {/* Logo Section */}
           <div className="md:col-span-2">
             <h3 className="text-lg font-semibold text-gray-800 mb-4 pb-2 border-b">Logo de la Empresa</h3>
@@ -274,8 +330,11 @@ export const ConfigurationPage = () => {
             {errors.ruc && <span className="text-red-500 text-xs mt-1 block">{errors.ruc.message as string}</span>}
           </div>
 
+        </div>
+
+        <div className={activeTab === 'contacto' ? 'grid grid-cols-1 md:grid-cols-2 gap-8' : 'hidden'}>
           <div className="md:col-span-2">
-            <h3 className="text-lg font-semibold text-gray-800 mb-4 pb-2 border-b mt-4">Contacto</h3>
+            <h3 className="text-lg font-semibold text-gray-800 mb-4 pb-2 border-b">Contacto</h3>
           </div>
 
           <div>
@@ -383,7 +442,14 @@ export const ConfigurationPage = () => {
         </div>
       </form>
 
-      <WhatsappLinesSection />
+        <div className={activeTab === 'whatsapp' ? 'block' : 'hidden'}>
+          <WhatsappLinesSection />
+        </div>
+        <div className={isAgentTab ? 'block' : 'hidden'}>
+          <AgentSettingsSection view={isAgentTab ? (activeTab as AgentView) : 'agent'} />
+        </div>
+        </div>
+      </div>
     </div>
   );
 };
