@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form';
 import api, { resolveFileUrl } from '../../../services/api';
 import { Save, Building, Phone, Mail, Globe, Upload } from 'lucide-react';
 import { alertError, alertConfirm, toastSuccess, toastError } from '../../../utils/alerts';
+import WhatsappLinesSection from './WhatsappLinesSection';
 
 export const ConfigurationPage = () => {
   const [loading, setLoading] = useState(false);
@@ -381,6 +382,8 @@ export const ConfigurationPage = () => {
           </Can>
         </div>
       </form>
+
+      <WhatsappLinesSection />
     </div>
   );
 };
