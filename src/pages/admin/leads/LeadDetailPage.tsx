@@ -1,0 +1,373 @@
+import { useCallback, useEffect, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { ArrowLeft, Bot, CalendarCheck, ExternalLink, MessageSquare, UserPlus } from 'lucide-react';
+import Swal from 'sweetalert2';
+import api, { humanizeAxiosError } from '../../../services/api';
+import { useAuth } from '../../../context/AuthContext';
+import { toastError, toastSuccess } from '../../../utils/alerts';
+import {
+  CHANNEL_BADGE,
+  CHANNEL_LABEL,
+  STAGES,
+  STAGE_COLOR,
+  STAGE_LABEL,
+  formatDateTime,
+  type LeadChannel,
+  type LeadStage,
+} from '../../../utils/leadLabels';
+
+interface Conversation {
+  id: string;
+  channel: LeadChannel;
+  lineCode: string | null;
+  status: string;
+  botPaused: boolean;
+  assigneeName: string | null;
+  lastMessageAt: string | null;
+  chatwootUrl: string | null;
+  _count: { messages: number };
+}
+
+interface MessageRow {
+  id: string;
+  conversationId: string;
+  direction: 'IN' | 'OUT';
+  senderType: 'CONTACT' | 'BOT' | 'AGENT' | 'SYSTEM';
+  content: string | null;
+  attachments: { type?: string; url?: string | null; transcription?: string | null }[] | null;
+  sentAt: string;
+}
+
+interface LeadDetail {
+  id: string;
+  refCode: string;
+  stage: LeadStage;
+  source: LeadChannel;
+  displayName: string;
+  firstName: string | null;
+  lastName: string | null;
+  email: string | null;
+  botPaused: boolean;
+  lostReason: string | null;
+  firstContactAt: string;
+  firstResponseAt: string | null;
+  profileText: string | null;
+  contactPreferences: unknown;
+  identity: { kind: string; externalId: string; displayName: string | null; username: string | null };
+  otherIdentities: { id: string; kind: string; externalId: string; username: string | null }[];
+  client: { id: string; firstName: string; lastName: string; phone: string; notes: string | null; interestDescription: string | null; alertsPreference: string } | null;
+  property: { id: string; code: string; address: string; propertyType: string; price: string; city: { name: string } | null } | null;
+  assignedUser: { id: string; firstName: string; lastName: string } | null;
+  socialPost: { id: string; platform: string; permalink: string | null } | null;
+  events: { id: string; type: string; detail: Record<string, unknown> | null; actor: string | null; createdAt: string }[];
+  conversations: Conversation[];
+  appointments: { id: string; startsAt: string; status: string; property: { code: string } | null }[];
+  comments: { id: string; platform: string; text: string; status: string; matchedKeyword: string | null; commentedAt: string; error: string | null }[];
+}
+
+interface UserOption {
+  id: string;
+  firstName: string;
+  lastName: string;
+}
+
+const EVENT_LABEL: Record<string, string> = {
+  lead_creado: 'Lead creado',
+  comentario: 'Comentó en una publicación',
+  dm_enviado: 'DM enviado',
+  dm_fallido: 'DM fallido',
+  respuesta_tiktok: 'Respuesta en TikTok',
+  respuesta_tiktok_fallida: 'Respuesta en TikTok fallida',
+  palabra_clave: 'Palabra clave detectada',
+  palabra_clave_ambigua: 'Palabra clave ambigua',
+  enlace_ref: 'Unido por código de referencia',
+  dato_capturado: 'Datos captados por el asistente',
+  cliente_creado: 'Convertido en cliente',
+  cita: 'Cita',
+  traspaso: 'Pasado a un asesor',
+  etapa: 'Cambio de etapa',
+  asignacion: 'Asignación',
+  propiedad: 'Propiedad de interés',
+  bot_pausado: 'Bot pausado',
+  bot_reactivado: 'Bot reactivado',
+  aviso: 'Preferencia de avisos',
+};
+
+const SENDER_LABEL: Record<MessageRow['senderType'], string> = { CONTACT: 'Cliente', BOT: 'Asistente IA', AGENT: 'Asesor', SYSTEM: 'Sistema' };
+
+/** Escapa texto para meterlo en un atributo HTML (modal de SweetAlert). */
+const escAttr = (v: string | null | undefined) =>
+  String(v ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+const showError = (error: unknown) => {
+  const { title, message } = humanizeAxiosError(error);
+  toastError(message ? `${title}: ${message}` : title);
+};
+
+const describeEvent = (e: LeadDetail['events'][number]): string => {
+  const d = e.detail ?? {};
+  if (e.type === 'etapa') return `${STAGE_LABEL[d.de as LeadStage] ?? d.de} → ${STAGE_LABEL[d.a as LeadStage] ?? d.a}${d.motivo ? ` (${d.motivo})` : ''}`;
+  if (e.type === 'traspaso') return String(d.motivo ?? '');
+  if (e.type === 'comentario') return `"${String(d.comentario ?? '').slice(0, 80)}"`;
+  if (e.type === 'dato_capturado') return `Campos: ${(d.campos as string[] | undefined)?.join(', ') ?? ''}`;
+  if (e.type === 'cita' && d.startsAt) return formatDateTime(String(d.startsAt));
+  if (e.type === 'cita' && d.estado) return `Estado: ${d.estado}`;
+  if (e.type === 'enlace_ref') return String(d.ref ?? '');
+  return '';
+};
+
+export default function LeadDetailPage() {
+  const { id } = useParams();
+  const { can } = useAuth();
+  const canEdit = can('leads', 'edit');
+  const [lead, setLead] = useState<LeadDetail | null>(null);
+  const [messages, setMessages] = useState<MessageRow[]>([]);
+  const [activeConv, setActiveConv] = useState<string | null>(null);
+  const [users, setUsers] = useState<UserOption[]>([]);
+
+  const fetchLead = useCallback(
+    () => Promise.all([api.get(`/leads/${id}`), api.get(`/leads/${id}/messages`)]),
+    [id],
+  );
+
+  const apply = useCallback(([{ data }, msgs]: Awaited<ReturnType<typeof fetchLead>>) => {
+    setLead(data);
+    setMessages(msgs.data);
+    setActiveConv((c) => c ?? data.conversations[0]?.id ?? null);
+  }, []);
+
+  /** Recarga después de una acción (cambiar etapa, asignar, convertir…). */
+  const load = useCallback(() => fetchLead().then(apply).catch(showError), [fetchLead, apply]);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchLead()
+      .then((res) => !cancelled && apply(res))
+      .catch((error) => !cancelled && showError(error));
+    api
+      .get('/users', { _silent: true } as never)
+      .then(({ data }) => !cancelled && setUsers(data))
+      .catch(() => !cancelled && setUsers([]));
+    return () => {
+      cancelled = true;
+    };
+  }, [fetchLead, apply]);
+
+  if (!lead) return <p className="text-sm text-gray-500">Cargando…</p>;
+
+  const patch = async (body: Record<string, unknown>, okMsg: string) => {
+    try {
+      await api.patch(`/leads/${lead.id}`, body);
+      toastSuccess(okMsg);
+      load();
+    } catch (error) {
+      showError(error);
+    }
+  };
+
+  const changeStage = async (stage: LeadStage) => {
+    if (stage === 'PERDIDO') {
+      const { value, isConfirmed } = await Swal.fire({
+        title: 'Marcar como perdido', input: 'text', inputLabel: 'Motivo', showCancelButton: true, confirmButtonText: 'Guardar', cancelButtonText: 'Cancelar',
+      });
+      if (!isConfirmed) return;
+      return patch({ stage, lostReason: String(value || '').trim() || undefined }, 'Etapa actualizada');
+    }
+    return patch({ stage }, 'Etapa actualizada');
+  };
+
+  const convert = async () => {
+    const phone = lead.identity.kind === 'PHONE' ? lead.identity.externalId : '';
+    const { value, isConfirmed } = await Swal.fire({
+      title: 'Convertir en cliente',
+      html: `
+        <input id="cv-first" class="swal2-input" placeholder="Nombre" value="${escAttr(lead.firstName)}">
+        <input id="cv-last" class="swal2-input" placeholder="Apellido" value="${escAttr(lead.lastName)}">
+        <input id="cv-phone" class="swal2-input" placeholder="Teléfono" value="${escAttr(phone)}">
+        <input id="cv-email" class="swal2-input" placeholder="Correo (opcional)" value="${escAttr(lead.email)}">`,
+      showCancelButton: true,
+      confirmButtonText: 'Crear cliente',
+      cancelButtonText: 'Cancelar',
+      preConfirm: () => {
+        const get = (k: string) => (document.getElementById(k) as HTMLInputElement).value.trim();
+        const data = { firstName: get('cv-first'), lastName: get('cv-last'), phone: get('cv-phone'), email: get('cv-email') || null };
+        if (!data.firstName || !data.lastName || !data.phone) {
+          Swal.showValidationMessage('Nombre, apellido y teléfono son obligatorios');
+          return false;
+        }
+        return data;
+      },
+    });
+    if (!isConfirmed || !value) return;
+    try {
+      const { data } = await api.post(`/leads/${lead.id}/convert`, value);
+      toastSuccess(data.existing ? 'Vinculado al cliente existente' : 'Cliente creado');
+      load();
+    } catch (error) {
+      showError(error);
+    }
+  };
+
+  const convMessages = messages.filter((m) => !activeConv || m.conversationId === activeConv);
+  const contact = lead.identity.kind === 'PHONE' ? lead.identity.externalId : lead.identity.username ? `@${lead.identity.username}` : lead.identity.externalId;
+
+  return (
+    <div>
+      <Link to="/admin/leads" className="text-sm text-blue-600 hover:underline flex items-center gap-1 mb-3"><ArrowLeft size={16} /> Leads</Link>
+
+      {/* Encabezado */}
+      <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-5 mb-4 flex flex-wrap gap-4 items-start justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-gray-800">{lead.displayName}</h1>
+          <p className="text-sm text-gray-500 flex flex-wrap items-center gap-2 mt-1">
+            <span>{contact}</span>·<span>{lead.refCode}</span>·
+            <span className={`text-xs px-2 py-0.5 rounded ${CHANNEL_BADGE[lead.source]}`}>{CHANNEL_LABEL[lead.source]}</span>
+            · desde {formatDateTime(lead.firstContactAt)}
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-3 items-end">
+          <div>
+            <label className="block text-xs text-gray-500 mb-1">Etapa</label>
+            <select disabled={!canEdit} className={`text-sm px-2 py-1.5 rounded border ${STAGE_COLOR[lead.stage]}`} value={lead.stage} onChange={(e) => changeStage(e.target.value as LeadStage)}>
+              {STAGES.map((s) => <option key={s} value={s}>{STAGE_LABEL[s]}</option>)}
+            </select>
+          </div>
+          <div>
+            <label className="block text-xs text-gray-500 mb-1">Asesor</label>
+            <select disabled={!canEdit} className="text-sm px-2 py-1.5 rounded border border-gray-300" value={lead.assignedUser?.id ?? ''}
+              onChange={(e) => patch({ assignedUserId: e.target.value || null }, 'Asesor actualizado')}>
+              <option value="">Sin asignar</option>
+              {users.map((u) => <option key={u.id} value={u.id}>{u.firstName} {u.lastName}</option>)}
+            </select>
+          </div>
+          {canEdit && (
+            <button type="button" onClick={() => patch({ botPaused: !lead.botPaused }, lead.botPaused ? 'Asistente reactivado' : 'Asistente pausado')}
+              className={`text-sm px-3 py-1.5 rounded border flex items-center gap-1 ${lead.botPaused ? 'border-yellow-300 bg-yellow-50 text-yellow-800' : 'border-gray-300 text-gray-700'}`}>
+              <Bot size={16} /> {lead.botPaused ? 'Asistente pausado (reactivar)' : 'Pausar asistente'}
+            </button>
+          )}
+          {lead.client ? (
+            <Link to={`/admin/clientes/editar/${lead.client.id}`} className="text-sm px-3 py-1.5 rounded border border-green-300 bg-green-50 text-green-800 flex items-center gap-1">
+              <UserPlus size={16} /> Ver cliente
+            </Link>
+          ) : (
+            canEdit && (
+              <button type="button" onClick={convert} className="text-sm px-3 py-1.5 rounded bg-blue-600 text-white hover:bg-blue-700 flex items-center gap-1">
+                <UserPlus size={16} /> Convertir en cliente
+              </button>
+            )
+          )}
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        {/* Columna izquierda: datos */}
+        <div className="space-y-4">
+          <section className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 text-sm space-y-2">
+            <h2 className="font-semibold text-gray-800">Datos</h2>
+            <p><span className="text-gray-500">Nombre:</span> {[lead.firstName, lead.lastName].filter(Boolean).join(' ') || '—'}</p>
+            <p><span className="text-gray-500">Correo:</span> {lead.email ?? '—'}</p>
+            <p><span className="text-gray-500">Contacto:</span> {contact}</p>
+            {lead.otherIdentities.map((o) => <p key={o.id} className="text-gray-500">También: {o.kind} {o.username ? `@${o.username}` : o.externalId}</p>)}
+            {lead.stage === 'PERDIDO' && lead.lostReason && <p><span className="text-gray-500">Motivo de pérdida:</span> {lead.lostReason}</p>}
+            <p><span className="text-gray-500">Primera respuesta:</span> {lead.firstResponseAt ? formatDateTime(lead.firstResponseAt) : 'pendiente'}</p>
+          </section>
+
+          <section className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 text-sm space-y-2">
+            <h2 className="font-semibold text-gray-800">Lo que busca</h2>
+            <p className="text-gray-700 whitespace-pre-line">{lead.profileText ?? 'Sin intereses captados todavía.'}</p>
+            {lead.client?.notes && (
+              <>
+                <h3 className="font-medium text-gray-700 pt-2">Notas del cliente</h3>
+                <p className="text-gray-600 whitespace-pre-line text-xs">{lead.client.notes}</p>
+              </>
+            )}
+            {lead.client?.alertsPreference === 'OPTED_OUT' && <p className="text-xs text-red-700">No desea recibir recomendaciones.</p>}
+          </section>
+
+          <section className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 text-sm space-y-2">
+            <h2 className="font-semibold text-gray-800">Propiedad de interés</h2>
+            {lead.property ? (
+              <Link to={`/admin/propiedades/ver/${lead.property.id}`} className="text-blue-700 hover:underline">
+                {lead.property.code} – {lead.property.address}{lead.property.city ? `, ${lead.property.city.name}` : ''}
+              </Link>
+            ) : <p className="text-gray-500">Todavía no definida.</p>}
+            {lead.socialPost?.permalink && (
+              <a href={lead.socialPost.permalink} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-xs text-blue-600 hover:underline">
+                <ExternalLink size={12} /> Publicación de origen ({lead.socialPost.platform})
+              </a>
+            )}
+          </section>
+
+          <section className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 text-sm space-y-2">
+            <h2 className="font-semibold text-gray-800 flex items-center gap-1"><CalendarCheck size={16} /> Citas</h2>
+            {lead.appointments.length === 0 ? <p className="text-gray-500">Sin citas.</p> : lead.appointments.map((a) => (
+              <p key={a.id}>{formatDateTime(a.startsAt)} · {a.property?.code ?? '—'} · <span className="text-gray-500">{a.status}</span></p>
+            ))}
+          </section>
+        </div>
+
+        {/* Columna central: transcripción */}
+        <section className="bg-white rounded-xl shadow-sm border border-gray-200 flex flex-col min-h-[480px] lg:col-span-1">
+          <div className="p-3 border-b flex flex-wrap gap-2 items-center">
+            <MessageSquare size={16} className="text-gray-500" />
+            {lead.conversations.length === 0 && <span className="text-sm text-gray-500">Sin conversaciones (solo comentario).</span>}
+            {lead.conversations.map((c) => (
+              <button key={c.id} type="button" onClick={() => setActiveConv(c.id)}
+                className={`text-xs px-2 py-1 rounded border ${activeConv === c.id ? 'border-blue-500 bg-blue-50 text-blue-700' : 'border-gray-200 text-gray-600'}`}>
+                {CHANNEL_LABEL[c.channel]} ({c._count.messages}){c.botPaused ? ' · humano' : ''}
+              </button>
+            ))}
+            {lead.conversations.find((c) => c.id === activeConv)?.chatwootUrl && (
+              <a href={lead.conversations.find((c) => c.id === activeConv)!.chatwootUrl!} target="_blank" rel="noopener noreferrer"
+                className="ml-auto text-xs text-blue-600 hover:underline flex items-center gap-1">
+                <ExternalLink size={12} /> Abrir en Chatwoot
+              </a>
+            )}
+          </div>
+          <div className="p-3 space-y-2 overflow-y-auto flex-1 max-h-[70vh] bg-gray-50">
+            {convMessages.length === 0 && <p className="text-sm text-gray-500 text-center py-6">Sin mensajes.</p>}
+            {convMessages.map((m) => (
+              <div key={m.id} className={`flex ${m.direction === 'IN' ? 'justify-start' : 'justify-end'}`}>
+                <div className={`max-w-[85%] rounded-lg px-3 py-2 text-sm shadow-sm ${m.direction === 'IN' ? 'bg-white border border-gray-200' : m.senderType === 'BOT' ? 'bg-indigo-50 border border-indigo-100' : 'bg-green-50 border border-green-100'}`}>
+                  <p className="text-[11px] text-gray-400 mb-0.5">{SENDER_LABEL[m.senderType]} · {formatDateTime(m.sentAt)}</p>
+                  <p className="whitespace-pre-line text-gray-800">{m.content ?? ''}</p>
+                  {m.attachments?.some((a) => a.transcription) && (
+                    <p className="text-xs text-gray-500 italic mt-1">🎙 {m.attachments.find((a) => a.transcription)?.transcription}</p>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Columna derecha: historial */}
+        <div className="space-y-4">
+          {lead.comments.length > 0 && (
+            <section className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 text-sm space-y-2">
+              <h2 className="font-semibold text-gray-800">Comentarios de origen</h2>
+              {lead.comments.map((c) => (
+                <div key={c.id} className="border-l-2 border-blue-200 pl-2">
+                  <p>"{c.text}"</p>
+                  <p className="text-xs text-gray-500">{c.platform} · {formatDateTime(c.commentedAt)} · {c.status}{c.matchedKeyword ? ` · "${c.matchedKeyword}"` : ''}</p>
+                  {c.error && <p className="text-xs text-red-600">{c.error}</p>}
+                </div>
+              ))}
+            </section>
+          )}
+          <section className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 text-sm">
+            <h2 className="font-semibold text-gray-800 mb-2">Historial</h2>
+            <ol className="space-y-2">
+              {lead.events.map((e) => (
+                <li key={e.id} className="border-l-2 border-gray-200 pl-2">
+                  <p className="text-gray-800">{EVENT_LABEL[e.type] ?? e.type} <span className="text-gray-500">{describeEvent(e)}</span></p>
+                  <p className="text-xs text-gray-400">{formatDateTime(e.createdAt)} · {e.actor?.startsWith('usuario:') ? 'usuario' : e.actor}</p>
+                </li>
+              ))}
+            </ol>
+          </section>
+        </div>
+      </div>
+    </div>
+  );
+}

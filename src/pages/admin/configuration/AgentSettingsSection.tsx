@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { BookOpen, Bot, CalendarClock, CalendarPlus, Plus, Save, ShieldAlert, Trash2, X } from 'lucide-react';
+import { BellRing, BookOpen, Bot, CalendarClock, CalendarPlus, Plus, Save, ShieldAlert, Trash2, X } from 'lucide-react';
 import api, { humanizeAxiosError } from '../../../services/api';
 import { useAuth } from '../../../context/AuthContext';
 import { alertConfirm, toastError, toastSuccess } from '../../../utils/alerts';
@@ -24,9 +24,14 @@ interface AgentSettings {
   maxEmojisPerMessage: number;
   guideMessages: Record<string, string> | null;
   privacyNoticeUrl: string | null;
+  chatwootBaseUrl: string | null;
+  chatwootAccountId: number | null;
   defaultDmTemplate: string | null;
   publicReplyVariants: string[];
   tiktokReplyVariants: string[];
+  alertsAuto: boolean;
+  alertsSendHours: DayRanges | null;
+  alertsTemplateName: string | null;
 }
 
 interface Faq {
@@ -65,6 +70,43 @@ const DEFAULT_HOURS: DayRanges = {
   '1': [['09:00', '17:00']], '2': [['09:00', '17:00']], '3': [['09:00', '17:00']],
   '4': [['09:00', '17:00']], '5': [['09:00', '17:00']], '6': [['09:00', '13:00']],
 };
+/** Horario de envío de avisos por defecto (igual al del backend). */
+const DEFAULT_SEND_HOURS: DayRanges = {
+  '1': [['09:00', '19:00']], '2': [['09:00', '19:00']], '3': [['09:00', '19:00']],
+  '4': [['09:00', '19:00']], '5': [['09:00', '19:00']], '6': [['09:00', '14:00']],
+};
+
+/** Un rango horario por día (lunes a domingo). */
+function WeekHoursEditor({ hours, disabled, onChange }: { hours: DayRanges; disabled: boolean; onChange: (next: DayRanges) => void }) {
+  const setDay = (day: number, range: [string, string] | null) => {
+    const next = { ...hours };
+    if (range) next[String(day)] = [range];
+    else delete next[String(day)];
+    onChange(next);
+  };
+  return (
+    <div className="space-y-2">
+      {[1, 2, 3, 4, 5, 6, 7].map((d) => {
+        const range = hours[String(d)]?.[0] ?? null;
+        return (
+          <div key={d} className="flex flex-wrap items-center gap-3 text-sm">
+            <label className="flex items-center gap-2 w-32">
+              <input type="checkbox" checked={!!range} disabled={disabled} onChange={(e) => setDay(d, e.target.checked ? ['09:00', '17:00'] : null)} />
+              {DAYS[d]}
+            </label>
+            {range && (
+              <>
+                <input type="time" className="p-1 border border-gray-300 rounded" value={range[0]} disabled={disabled} onChange={(e) => setDay(d, [e.target.value, range[1]])} />
+                <span>a</span>
+                <input type="time" className="p-1 border border-gray-300 rounded" value={range[1]} disabled={disabled} onChange={(e) => setDay(d, [range[0], e.target.value])} />
+              </>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
 
 const input =
   'w-full p-2 border border-gray-300 rounded-md text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 disabled:bg-gray-100';
@@ -83,7 +125,7 @@ const showError = (error: unknown) => {
   toastError(message ? `${title}: ${message}` : title);
 };
 
-export type AgentView = 'agent' | 'schedule' | 'faq' | 'audit';
+export type AgentView = 'agent' | 'schedule' | 'alerts' | 'faq' | 'audit';
 
 /**
  * Configuración → tabs del agente IA. Una sola instancia con estado compartido: la tab activa solo
@@ -127,13 +169,8 @@ export default function AgentSettingsSection({ view }: { view: AgentView }) {
   }
 
   const hours = settings.visitHours ?? DEFAULT_HOURS;
+  const sendHours = settings.alertsSendHours ?? DEFAULT_SEND_HOURS;
   const patch = (changes: Partial<AgentSettings>) => setSettings((s) => (s ? { ...s, ...changes } : s));
-  const setDay = (day: number, range: [string, string] | null) => {
-    const next = { ...hours };
-    if (range) next[String(day)] = [range];
-    else delete next[String(day)];
-    patch({ visitHours: next });
-  };
 
   const save = async () => {
     setSaving(true);
@@ -154,9 +191,14 @@ export default function AgentSettingsSection({ view }: { view: AgentView }) {
         maxEmojisPerMessage: Number(settings.maxEmojisPerMessage),
         guideMessages: settings.guideMessages ?? {},
         privacyNoticeUrl: settings.privacyNoticeUrl || null,
+        chatwootBaseUrl: settings.chatwootBaseUrl?.trim() || null,
+        chatwootAccountId: settings.chatwootAccountId ? Number(settings.chatwootAccountId) : null,
         defaultDmTemplate: settings.defaultDmTemplate?.trim() || null,
         publicReplyVariants: (settings.publicReplyVariants ?? []).map((v) => v.trim()).filter(Boolean),
         tiktokReplyVariants: (settings.tiktokReplyVariants ?? []).map((v) => v.trim()).filter(Boolean),
+        alertsAuto: settings.alertsAuto,
+        alertsSendHours: sendHours,
+        alertsTemplateName: settings.alertsTemplateName?.trim() || null,
       });
       setSettings({ ...data, nonWorkingDays: (data.nonWorkingDays ?? []).map((d: string) => d.slice(0, 10)) });
       toastSuccess('Configuración del agente guardada');
@@ -255,6 +297,15 @@ export default function AgentSettingsSection({ view }: { view: AgentView }) {
           <label className="block text-xs font-medium text-gray-600 mb-1">WhatsApp del administrador (avisos)</label>
           <input className={input} value={settings.adminNotifyPhone ?? ''} placeholder="+593999999999" disabled={!canEdit} onChange={(e) => patch({ adminNotifyPhone: e.target.value })} />
         </div>
+        <div>
+          <label className="block text-xs font-medium text-gray-600 mb-1">URL de Chatwoot (para "Abrir en Chatwoot")</label>
+          <input className={input} value={settings.chatwootBaseUrl ?? ''} placeholder="https://app.chatwoot.com" disabled={!canEdit} onChange={(e) => patch({ chatwootBaseUrl: e.target.value })} />
+        </div>
+        <div>
+          <label className="block text-xs font-medium text-gray-600 mb-1">Número de cuenta de Chatwoot</label>
+          <input className={input} type="number" min={1} value={settings.chatwootAccountId ?? ''} placeholder="Ej: 12345" disabled={!canEdit}
+            onChange={(e) => patch({ chatwootAccountId: e.target.value ? Number(e.target.value) : null })} />
+        </div>
         <div className="md:col-span-2">
           <label className="block text-xs font-medium text-gray-600 mb-1">URL del aviso de privacidad</label>
           <input className={input} value={settings.privacyNoticeUrl ?? ''} placeholder="https://…" disabled={!canEdit} onChange={(e) => patch({ privacyNoticeUrl: e.target.value })} />
@@ -335,26 +386,7 @@ export default function AgentSettingsSection({ view }: { view: AgentView }) {
             <input className={input} type="number" min={0} max={72} value={settings.minNoticeHours} disabled={!canEdit} onChange={(e) => patch({ minNoticeHours: Number(e.target.value) })} />
           </div>
         </div>
-        <div className="space-y-2">
-          {[1, 2, 3, 4, 5, 6, 7].map((d) => {
-            const range = hours[String(d)]?.[0] ?? null;
-            return (
-              <div key={d} className="flex flex-wrap items-center gap-3 text-sm">
-                <label className="flex items-center gap-2 w-32">
-                  <input type="checkbox" checked={!!range} disabled={!canEdit} onChange={(e) => setDay(d, e.target.checked ? ['09:00', '17:00'] : null)} />
-                  {DAYS[d]}
-                </label>
-                {range && (
-                  <>
-                    <input type="time" className="p-1 border border-gray-300 rounded" value={range[0]} disabled={!canEdit} onChange={(e) => setDay(d, [e.target.value, range[1]])} />
-                    <span>a</span>
-                    <input type="time" className="p-1 border border-gray-300 rounded" value={range[1]} disabled={!canEdit} onChange={(e) => setDay(d, [range[0], e.target.value])} />
-                  </>
-                )}
-              </div>
-            );
-          })}
-        </div>
+        <WeekHoursEditor hours={hours} disabled={!canEdit} onChange={(next) => patch({ visitHours: next })} />
         <div className="mt-4">
           <label htmlFor="non-working-day" className="block text-xs font-medium text-gray-600 mb-1">
             Días no laborables (feriados)
@@ -421,11 +453,49 @@ export default function AgentSettingsSection({ view }: { view: AgentView }) {
         </div>
       </div>
 
-      {canEdit && (view === 'agent' || view === 'schedule') && (
+      {/* ── Tab: Avisos de nuevas propiedades ── */}
+      <div className={view === 'alerts' ? 'block' : 'hidden'}>
+        <h3 className="text-lg font-semibold text-gray-800 mb-1 pb-2 border-b flex items-center gap-2">
+          <BellRing size={20} /> Avisos de nuevas propiedades
+        </h3>
+        <p className="text-xs text-gray-500 mb-4">
+          Se envían solo por el WhatsApp de la empresa (Cloud API) con la plantilla aprobada por Meta. Nunca a quienes pidieron no
+          recibir recomendaciones.
+        </p>
+        <label className="flex items-start gap-3 p-3 border rounded-lg bg-gray-50 mb-4">
+          <input type="checkbox" className="mt-1" checked={settings.alertsAuto} disabled={!canEdit} onChange={(e) => patch({ alertsAuto: e.target.checked })} />
+          <span>
+            <span className="block text-sm font-medium text-gray-800">Aviso automático de nuevas propiedades</span>
+            <span className="block text-xs text-gray-600">
+              Si está activo, al publicar una propiedad (Público ✓) se avisará automáticamente a los clientes con interés alto, excepto a
+              quienes pidieron no recibir recomendaciones. Si está apagado no se envía nada solo: queda el botón "Enviar aviso a
+              interesados" en la propiedad.
+            </span>
+          </span>
+        </label>
+        <h4 className="text-sm font-medium text-gray-700 mb-1">Horario de envío</h4>
+        <p className="text-xs text-gray-500 mb-2">
+          Fuera de este horario (y en los días no laborables de la Agenda) los avisos se programan para la siguiente hora permitida.
+          También se respetan las restricciones de contacto de cada cliente (por ejemplo, "solo fines de semana").
+        </p>
+        <WeekHoursEditor hours={sendHours} disabled={!canEdit} onChange={(next) => patch({ alertsSendHours: next })} />
+        <div className="mt-4 max-w-sm">
+          <label className="block text-xs font-medium text-gray-600 mb-1">Nombre de la plantilla en Meta</label>
+          <input
+            className={input}
+            value={settings.alertsTemplateName ?? ''}
+            placeholder="nueva_propiedad_interes"
+            disabled={!canEdit}
+            onChange={(e) => patch({ alertsTemplateName: e.target.value })}
+          />
+        </div>
+      </div>
+
+      {canEdit && (view === 'agent' || view === 'schedule' || view === 'alerts') && (
         <div className="flex justify-end mt-8 pt-6 border-t border-gray-200">
           <button type="button" onClick={save} disabled={saving}
             className="bg-blue-600 text-white px-6 py-2.5 rounded-lg hover:bg-blue-700 flex items-center gap-2 font-medium disabled:bg-blue-400">
-            <Save size={20} /> {saving ? 'Guardando…' : view === 'agent' ? 'Guardar configuración del agente' : 'Guardar agenda'}
+            <Save size={20} /> {saving ? 'Guardando…' : view === 'agent' ? 'Guardar configuración del agente' : view === 'alerts' ? 'Guardar avisos' : 'Guardar agenda'}
           </button>
         </div>
       )}

@@ -10,6 +10,7 @@ import { PropertyChecklistModal } from './PropertyChecklistModal';
 import { PropertyChecklistSummary } from './PropertyChecklistSummary';
 import { SaleProcessCard } from '../processes/SaleProcessCard';
 import { InterestedClientsSection } from './InterestedClientsSection';
+import { PropertyAlertsSection } from './PropertyAlertsSection';
 import { useAuth } from '../../../context/AuthContext';
 
 // ─── Image lightbox ──────────────────────────────────────────────────────────
@@ -721,6 +722,9 @@ export const PropertyViewPage = () => {
                 onInterestsChanged={refreshInterests}
               />
             )}
+
+            {/* ── Avisos a interesados (WhatsApp de la empresa) ─────── */}
+            {id && can('properties', 'view') && <PropertyAlertsSection propertyId={id} isPublic={!!property.isPublic} />}
 
             {/* ── Sale Process ──────────────────────────────────────── */}
             {id && <SaleProcessCard propertyId={id} />}

@@ -17,6 +17,10 @@ import { PropertiesManagementPage } from './pages/admin/properties/PropertiesMan
 import { PropertyFormPage } from './pages/admin/properties/PropertyFormPage';
 import { PropertyViewPage } from './pages/admin/properties/PropertyViewPage';
 import SocialPostsPage from './pages/admin/social-posts/SocialPostsPage';
+import LeadsPage from './pages/admin/leads/LeadsPage';
+import LeadDetailPage from './pages/admin/leads/LeadDetailPage';
+import AppointmentsPage from './pages/admin/appointments/AppointmentsPage';
+import LeadReportsPage from './pages/admin/lead-reports/LeadReportsPage';
 // Legacy free-form processes: data kept in the DB, screen disabled for now.
 // import { ProcessesPage } from './pages/admin/processes/ProcessesPage';
 import { SaleProcessesPage } from './pages/admin/processes/SaleProcessesPage';
@@ -127,6 +131,20 @@ function App() {
                 </Route>
                 <Route element={<PermissionRoute module="configuration" />}>
                   <Route path="/admin/configuracion" element={<ConfigurationPage />} />
+                </Route>
+
+                {/* Captación: leads, citas y reportes */}
+                <Route element={<PermissionRoute module="leads" />}>
+                  <Route path="/admin/leads" element={<LeadsPage />} />
+                  <Route element={<PermissionRoute module="leads" action="view" orActions={['edit']} />}>
+                    <Route path="/admin/leads/:id" element={<LeadDetailPage />} />
+                  </Route>
+                </Route>
+                <Route element={<PermissionRoute module="appointments" />}>
+                  <Route path="/admin/citas" element={<AppointmentsPage />} />
+                </Route>
+                <Route element={<PermissionRoute module="lead_reports" />}>
+                  <Route path="/admin/captacion" element={<LeadReportsPage />} />
                 </Route>
 
                 {/* Publicaciones con palabra clave (captación por comentarios) */}
