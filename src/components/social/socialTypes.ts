@@ -87,3 +87,24 @@ export const normalizeKeyword = (value: string) =>
     .replace(/[^\p{L}\p{N}\s-]/gu, ' ')
     .replace(/\s+/g, ' ')
     .trim();
+
+/** TikTok: solo respuesta pública, sin enlaces, con {ref_code} (mismas reglas que el backend). */
+export const TIKTOK_VARIABLES: { key: string; label: string }[] = [
+  { key: 'usuario', label: '@usuario' },
+  { key: 'ref_code', label: 'Código del lead' },
+];
+
+export const tiktokReplyError = (line: string): string | null => {
+  const t = line.trim();
+  if (!t) return null;
+  const withoutVars = t.replace(/\{[a-z_]+\}/g, '');
+  if (/(https?:\/\/|www\.|wa\.me|\b[a-z0-9-]+\.(com|ec|net|org|app|ly|gl|me)\b)/i.test(withoutVars)) {
+    return 'Sin enlaces: TikTok oculta esos comentarios. Escribe "el link del perfil".';
+  }
+  if (!t.includes('{ref_code}')) return 'Cada respuesta debe incluir {ref_code}.';
+  const unknown = [...t.matchAll(/\{([a-z_]+)\}/g)].map((m) => m[1]).filter((v) => !TIKTOK_VARIABLES.some((x) => x.key === v));
+  if (unknown.length) return `Variables no permitidas: ${unknown.map((v) => `{${v}}`).join(', ')}`;
+  const estimated = t.replace(/\{usuario\}/g, '@' + 'u'.repeat(23)).replace(/\{ref_code\}/g, 'TK-XXXXX').length;
+  if (estimated > 150) return 'Muy larga para TikTok (máx. 150 caracteres con el @usuario y el código).';
+  return null;
+};

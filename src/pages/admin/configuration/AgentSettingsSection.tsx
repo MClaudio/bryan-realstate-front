@@ -3,6 +3,7 @@ import { BookOpen, Bot, CalendarClock, CalendarPlus, Plus, Save, ShieldAlert, Tr
 import api, { humanizeAxiosError } from '../../../services/api';
 import { useAuth } from '../../../context/AuthContext';
 import { alertConfirm, toastError, toastSuccess } from '../../../utils/alerts';
+import { DEFAULT_DM_HINT, dmTemplateError, tiktokReplyError } from '../../../components/social/socialTypes';
 
 type DayRanges = Record<string, [string, string][]>;
 
@@ -23,6 +24,9 @@ interface AgentSettings {
   maxEmojisPerMessage: number;
   guideMessages: Record<string, string> | null;
   privacyNoticeUrl: string | null;
+  defaultDmTemplate: string | null;
+  publicReplyVariants: string[];
+  tiktokReplyVariants: string[];
 }
 
 interface Faq {
@@ -150,6 +154,9 @@ export default function AgentSettingsSection({ view }: { view: AgentView }) {
         maxEmojisPerMessage: Number(settings.maxEmojisPerMessage),
         guideMessages: settings.guideMessages ?? {},
         privacyNoticeUrl: settings.privacyNoticeUrl || null,
+        defaultDmTemplate: settings.defaultDmTemplate?.trim() || null,
+        publicReplyVariants: (settings.publicReplyVariants ?? []).map((v) => v.trim()).filter(Boolean),
+        tiktokReplyVariants: (settings.tiktokReplyVariants ?? []).map((v) => v.trim()).filter(Boolean),
       });
       setSettings({ ...data, nonWorkingDays: (data.nonWorkingDays ?? []).map((d: string) => d.slice(0, 10)) });
       toastSuccess('Configuración del agente guardada');
@@ -251,6 +258,42 @@ export default function AgentSettingsSection({ view }: { view: AgentView }) {
         <div className="md:col-span-2">
           <label className="block text-xs font-medium text-gray-600 mb-1">URL del aviso de privacidad</label>
           <input className={input} value={settings.privacyNoticeUrl ?? ''} placeholder="https://…" disabled={!canEdit} onChange={(e) => patch({ privacyNoticeUrl: e.target.value })} />
+        </div>
+      </div>
+
+      {/* Respuestas por defecto a comentarios (cuando la publicación no tiene las suyas) */}
+      <div>
+        <h4 className="font-semibold text-gray-800 mb-1">Respuestas por defecto a comentarios</h4>
+        <p className="text-xs text-gray-500 mb-3">
+          Se usan cuando la publicación no tiene sus propios mensajes. Todo es solo texto: sin fotos, ubicación ni enlaces.
+        </p>
+        <div className="space-y-3">
+          <div>
+            <label className="block text-xs font-medium text-gray-600 mb-1">
+              Mensaje privado (Facebook e Instagram) — variables: {'{nombre} {codigo} {tipo} {canton} {area} {precio} {servicios} {link_whatsapp}'}
+            </label>
+            <textarea className={input} rows={3} maxLength={1000} disabled={!canEdit} value={settings.defaultDmTemplate ?? ''}
+              placeholder={DEFAULT_DM_HINT}
+              onChange={(e) => patch({ defaultDmTemplate: e.target.value })} />
+            {dmTemplateError(settings.defaultDmTemplate ?? '') && (
+              <p className="text-xs text-red-600 mt-1">{dmTemplateError(settings.defaultDmTemplate ?? '')}</p>
+            )}
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-gray-600 mb-1">Respuestas públicas (Facebook e Instagram), una por línea</label>
+            <textarea className={input} rows={3} disabled={!canEdit} value={(settings.publicReplyVariants ?? []).join('\n')}
+              onChange={(e) => patch({ publicReplyVariants: e.target.value.split('\n') })} />
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-gray-600 mb-1">
+              Respuestas públicas en TikTok, una por línea — deben incluir {'{ref_code}'} y no pueden tener enlaces ({'{usuario}'} opcional)
+            </label>
+            <textarea className={input} rows={3} disabled={!canEdit} value={(settings.tiktokReplyVariants ?? []).join('\n')}
+              onChange={(e) => patch({ tiktokReplyVariants: e.target.value.split('\n') })} />
+            {(settings.tiktokReplyVariants ?? []).map(tiktokReplyError).find(Boolean) && (
+              <p className="text-xs text-red-600 mt-1">{(settings.tiktokReplyVariants ?? []).map(tiktokReplyError).find(Boolean)}</p>
+            )}
+          </div>
         </div>
       </div>
 

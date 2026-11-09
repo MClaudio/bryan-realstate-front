@@ -9,6 +9,8 @@ import {
   PLATFORM_LABEL,
   SOURCE_LABEL,
   dmTemplateError,
+  tiktokReplyError,
+  TIKTOK_VARIABLES,
   type PostSourceType,
   type RecentPost,
   type SocialPlatform,
@@ -82,9 +84,14 @@ export default function SocialPostFormModal({ open, onClose, onSaved, post, fixe
       .catch(() => setProperties([]));
   }, [open, fixedProperty]);
 
-  const dmError = useMemo(() => dmTemplateError(dmTemplate), [dmTemplate]);
+  const dmError = useMemo(() => (platform === 'TIKTOK' ? null : dmTemplateError(dmTemplate)), [dmTemplate, platform]);
+  const replyError = useMemo(
+    () => (platform === 'TIKTOK' ? replies.split('\n').map(tiktokReplyError).find(Boolean) ?? null : null),
+    [replies, platform],
+  );
   const isWhatsapp = platform === 'WHATSAPP';
-  const supportsRecent = platform === 'FACEBOOK' || platform === 'INSTAGRAM';
+  const isTiktok = platform === 'TIKTOK';
+  const supportsRecent = platform !== 'WHATSAPP';
 
   if (!open) return null;
 
@@ -123,6 +130,7 @@ export default function SocialPostFormModal({ open, onClose, onSaved, post, fixe
   const save = async () => {
     if (!propertyId) return toastError('Elige la propiedad de la publicación');
     if (dmError) return toastError(dmError);
+    if (replyError) return toastError(replyError);
     setSaving(true);
     const body = {
       ...(isEdit ? {} : { platform, sourceType }),
@@ -285,7 +293,8 @@ export default function SocialPostFormModal({ open, onClose, onSaved, post, fixe
             </label>
           </div>
 
-          {/* Mensajes */}
+          {/* Mensajes (TikTok no permite DM a quien comenta: solo respuesta pública) */}
+          {!isTiktok && (
           <div>
             <label className="block text-xs font-medium text-gray-600 mb-1">
               {isWhatsapp ? 'Primera respuesta (ficha)' : 'Mensaje privado (DM)'} — solo texto
@@ -304,13 +313,36 @@ export default function SocialPostFormModal({ open, onClose, onSaved, post, fixe
               {dmError ?? 'Vacío = mensaje por defecto. Sin fotos, ubicación ni enlaces: los datos salen de la ficha y el cliente sigue por WhatsApp.'}
             </p>
           </div>
+          )}
 
           {!isWhatsapp && (
             <div>
-              <label className="block text-xs font-medium text-gray-600 mb-1">Respuestas públicas al comentario (una por línea; se elige una al azar)</label>
+              <label className="block text-xs font-medium text-gray-600 mb-1">
+                {isTiktok
+                  ? 'Respuestas públicas en TikTok (una por línea; se elige una al azar)'
+                  : 'Respuestas públicas al comentario (una por línea; se elige una al azar)'}
+              </label>
+              {isTiktok && (
+                <div className="flex flex-wrap gap-1 mb-2">
+                  {TIKTOK_VARIABLES.map((v) => (
+                    <button key={v.key} type="button" onClick={() => setReplies((r) => r + `{${v.key}}`)}
+                      className="text-xs px-2 py-0.5 rounded border border-gray-300 text-gray-600 hover:bg-gray-50">
+                      {`{${v.key}}`} <span className="text-gray-400">{v.label}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
               <textarea className={input} rows={3} value={replies}
-                placeholder={'¡Gracias por tu interés! Te escribimos por mensaje privado.\n¡Hola! Revisa tu bandeja, te enviamos la información.'}
+                placeholder={isTiktok
+                  ? '¡Hola, {usuario}! Te pasamos toda la información por WhatsApp: escríbenos al link del perfil con el código {ref_code}'
+                  : '¡Gracias por tu interés! Te escribimos por mensaje privado.\n¡Hola! Revisa tu bandeja, te enviamos la información.'}
                 onChange={(e) => setReplies(e.target.value)} />
+              {isTiktok && (
+                <p className={`text-xs mt-1 ${replyError ? 'text-red-600' : 'text-gray-500'}`}>
+                  {replyError ??
+                    'TikTok no permite mensaje privado a quien comenta: se responde en público con el código del lead, sin enlaces. La persona escribe al WhatsApp del perfil con ese código y el agente la reconoce.'}
+                </p>
+              )}
             </div>
           )}
 
@@ -361,7 +393,7 @@ export default function SocialPostFormModal({ open, onClose, onSaved, post, fixe
 
         <div className="flex justify-end gap-2 px-6 py-4 border-t">
           <button type="button" onClick={onClose} className="px-4 py-2 rounded-lg border border-gray-300 text-sm text-gray-700 hover:bg-gray-50">Cancelar</button>
-          <button type="button" onClick={save} disabled={saving || !!dmError}
+          <button type="button" onClick={save} disabled={saving || !!dmError || !!replyError}
             className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 flex items-center gap-2 text-sm disabled:bg-blue-400">
             <Save size={16} /> {saving ? 'Guardando…' : 'Guardar publicación'}
           </button>
