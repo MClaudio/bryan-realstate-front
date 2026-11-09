@@ -16,6 +16,7 @@ import { DashboardPage } from './pages/admin/DashboardPage';
 import { PropertiesManagementPage } from './pages/admin/properties/PropertiesManagementPage';
 import { PropertyFormPage } from './pages/admin/properties/PropertyFormPage';
 import { PropertyViewPage } from './pages/admin/properties/PropertyViewPage';
+import SocialPostsPage from './pages/admin/social-posts/SocialPostsPage';
 // Legacy free-form processes: data kept in the DB, screen disabled for now.
 // import { ProcessesPage } from './pages/admin/processes/ProcessesPage';
 import { SaleProcessesPage } from './pages/admin/processes/SaleProcessesPage';
@@ -126,6 +127,11 @@ function App() {
                 </Route>
                 <Route element={<PermissionRoute module="configuration" />}>
                   <Route path="/admin/configuracion" element={<ConfigurationPage />} />
+                </Route>
+
+                {/* Publicaciones con palabra clave (captación por comentarios) */}
+                <Route element={<PermissionRoute module="social_posts" />}>
+                  <Route path="/admin/publicaciones" element={<SocialPostsPage />} />
                 </Route>
 
                 {/* Blacklist Routes */}

@@ -23,6 +23,7 @@ import {
   Check,
   Workflow,
   ShieldCheck,
+  Megaphone,
   type LucideIcon,
 } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
@@ -43,6 +44,7 @@ const MENU_ICONS: Record<string, LucideIcon> = {
   ShieldX,
   Settings,
   Bell,
+  Megaphone,
 };
 
 interface AppConfig {
