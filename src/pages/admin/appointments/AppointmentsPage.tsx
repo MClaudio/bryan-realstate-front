@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CalendarCheck, ChevronLeft, ChevronRight } from 'lucide-react';
+import { BellRing, CalendarCheck, ChevronLeft, ChevronRight } from 'lucide-react';
 import api, { humanizeAxiosError } from '../../../services/api';
 import { useAuth } from '../../../context/AuthContext';
 import { alertConfirm, alertError, toastError, toastSuccess } from '../../../utils/alerts';
@@ -15,6 +15,11 @@ interface Appointment {
   googleEventId: string | null;
   createdBy: string;
   notes: string | null;
+  reminder24hAt: string | null;
+  reminder2hAt: string | null;
+  reminderError: string | null;
+  confirmedAt: string | null;
+  rescheduleRequestedAt: string | null;
   property: { id: string; code: string; address: string; city: { name: string } | null } | null;
   client: { id: string; firstName: string; lastName: string; phone: string } | null;
   lead: {
@@ -145,6 +150,17 @@ export default function AppointmentsPage() {
                     {a.lead && <Link to={`/admin/leads/${a.lead.id}`} className="text-blue-600 hover:underline">{a.lead.refCode}</Link>}
                     {a.lead?.assignedUser && <p className="text-gray-500">Asesor: {a.lead.assignedUser.firstName}</p>}
                     <span className={`inline-block px-1.5 py-0.5 rounded ${STATUS_COLOR[a.status]}`}>{STATUS_LABEL[a.status]}</span>
+                    {a.confirmedAt && <p className="text-blue-700">✓ Confirmada por el cliente</p>}
+                    {a.rescheduleRequestedAt && a.status !== 'CANCELADA' && (
+                      <p className="text-amber-700 font-medium">Pide reprogramar</p>
+                    )}
+                    {(a.reminder24hAt || a.reminder2hAt) && (
+                      <p className="text-gray-500" title="Recordatorios por WhatsApp">
+                        <BellRing size={11} className="inline mr-1" />
+                        {[a.reminder24hAt && '24 h', a.reminder2hAt && '2 h'].filter(Boolean).join(' · ')}
+                      </p>
+                    )}
+                    {a.reminderError && <p className="text-red-600" title={a.reminderError}>Recordatorio no enviado</p>}
                     {canEdit && a.status !== 'CANCELADA' && (
                       <select className="w-full mt-1 p-1 border border-gray-300 rounded text-xs" value="" onChange={(e) => e.target.value && setStatus(a, e.target.value as Status)}>
                         <option value="">Cambiar estado…</option>

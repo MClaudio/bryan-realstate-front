@@ -91,6 +91,24 @@ const EVENT_LABEL: Record<string, string> = {
   bot_pausado: 'Bot pausado',
   bot_reactivado: 'Bot reactivado',
   aviso: 'Preferencia de avisos',
+  recordatorio: 'Recordatorio de visita',
+  seguimiento: 'Seguimiento enviado',
+  seguimiento_fallido: 'Seguimiento fallido',
+  seguimiento_asesor: 'Lead frío: aviso al asesor',
+  seguimiento_respuesta: 'Respuesta al seguimiento',
+};
+
+const SKIP_LABEL: Record<string, string> = {
+  agendada_con_poca_anticipacion: 'agendada con poca anticipación',
+  fuera_de_ventana: 'fuera de horario',
+  restriccion_cliente: 'restricción del cliente',
+  sin_telefono: 'sin teléfono',
+  blacklist: 'lista negra',
+};
+const FOLLOWUP_ANSWER: Record<string, string> = {
+  interesado: 'Sí, cuéntame más',
+  no_me_interesa: 'Ya no me interesa',
+  baja: 'No deseo recibir avisos',
 };
 
 const SENDER_LABEL: Record<MessageRow['senderType'], string> = { CONTACT: 'Cliente', BOT: 'Asistente IA', AGENT: 'Asesor', SYSTEM: 'Sistema' };
@@ -111,7 +129,17 @@ const describeEvent = (e: LeadDetail['events'][number]): string => {
   if (e.type === 'comentario') return `"${String(d.comentario ?? '').slice(0, 80)}"`;
   if (e.type === 'dato_capturado') return `Campos: ${(d.campos as string[] | undefined)?.join(', ') ?? ''}`;
   if (e.type === 'cita' && d.startsAt) return formatDateTime(String(d.startsAt));
-  if (e.type === 'cita' && d.estado) return `Estado: ${d.estado}`;
+  if (e.type === 'cita' && d.estado) return `Estado: ${d.estado}${d.por === 'cliente' ? ' (por el cliente)' : ''}`;
+  if (e.type === 'cita' && d.pide === 'reprogramar') return 'El cliente pide reprogramar';
+  if (e.type === 'recordatorio') {
+    const kind = d.tipo === '2h' ? '2 h antes' : '24 h antes';
+    if (d.omitido) return `${kind}: no enviado (${SKIP_LABEL[String(d.omitido)] ?? String(d.omitido)})`;
+    return d.ok ? `${kind}: enviado` : `${kind}: falló (${String(d.error ?? '')})`;
+  }
+  if (e.type === 'seguimiento') return `N.º ${String(d.numero ?? 1)}${d.texto ? ` · ${String(d.texto).slice(0, 90)}…` : ''}`;
+  if (e.type === 'seguimiento_fallido') return String(d.error ?? '');
+  if (e.type === 'seguimiento_asesor') return `Sin actividad hace ${String(d.dias ?? '?')} días`;
+  if (e.type === 'seguimiento_respuesta') return FOLLOWUP_ANSWER[String(d.respuesta)] ?? String(d.respuesta ?? '');
   if (e.type === 'enlace_ref') return String(d.ref ?? '');
   return '';
 };

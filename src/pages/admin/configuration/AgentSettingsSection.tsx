@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { BellRing, BookOpen, Bot, CalendarClock, CalendarPlus, Plus, Save, ShieldAlert, Trash2, X } from 'lucide-react';
+import { AlarmClock, BellRing, BookOpen, Bot, CalendarClock, CalendarPlus, MessageCircleQuestion, Plus, Save, ShieldAlert, Trash2, X } from 'lucide-react';
 import api, { humanizeAxiosError } from '../../../services/api';
 import { useAuth } from '../../../context/AuthContext';
 import { alertConfirm, toastError, toastSuccess } from '../../../utils/alerts';
@@ -32,6 +32,14 @@ interface AgentSettings {
   alertsAuto: boolean;
   alertsSendHours: DayRanges | null;
   alertsTemplateName: string | null;
+  remindersEnabled: boolean;
+  reminder24h: boolean;
+  reminder2h: boolean;
+  reminderTemplateName: string | null;
+  followupsEnabled: boolean;
+  followupAfterDays: number;
+  followupMax: number;
+  followupTemplateName: string | null;
 }
 
 interface Faq {
@@ -125,7 +133,14 @@ const showError = (error: unknown) => {
   toastError(message ? `${title}: ${message}` : title);
 };
 
-export type AgentView = 'agent' | 'schedule' | 'alerts' | 'faq' | 'audit';
+export type AgentView = 'agent' | 'schedule' | 'alerts' | 'outreach' | 'faq' | 'audit';
+
+const SAVE_LABEL: Partial<Record<AgentView, string>> = {
+  agent: 'Guardar configuración del agente',
+  schedule: 'Guardar agenda',
+  alerts: 'Guardar avisos',
+  outreach: 'Guardar recordatorios y seguimiento',
+};
 
 /**
  * Configuración → tabs del agente IA. Una sola instancia con estado compartido: la tab activa solo
@@ -199,6 +214,14 @@ export default function AgentSettingsSection({ view }: { view: AgentView }) {
         alertsAuto: settings.alertsAuto,
         alertsSendHours: sendHours,
         alertsTemplateName: settings.alertsTemplateName?.trim() || null,
+        remindersEnabled: settings.remindersEnabled,
+        reminder24h: settings.reminder24h,
+        reminder2h: settings.reminder2h,
+        reminderTemplateName: settings.reminderTemplateName?.trim() || null,
+        followupsEnabled: settings.followupsEnabled,
+        followupAfterDays: Number(settings.followupAfterDays),
+        followupMax: Number(settings.followupMax),
+        followupTemplateName: settings.followupTemplateName?.trim() || null,
       });
       setSettings({ ...data, nonWorkingDays: (data.nonWorkingDays ?? []).map((d: string) => d.slice(0, 10)) });
       toastSuccess('Configuración del agente guardada');
@@ -491,11 +514,92 @@ export default function AgentSettingsSection({ view }: { view: AgentView }) {
         </div>
       </div>
 
-      {canEdit && (view === 'agent' || view === 'schedule' || view === 'alerts') && (
+      {/* ── Tab: Recordatorios de visitas y seguimiento de leads fríos ── */}
+      <div className={view === 'outreach' ? 'space-y-8' : 'hidden'}>
+        <div>
+          <h3 className="text-lg font-semibold text-gray-800 mb-1 pb-2 border-b flex items-center gap-2">
+            <AlarmClock size={20} /> Recordatorios de visitas
+          </h3>
+          <p className="text-xs text-gray-500 mb-4">
+            Se envían por el WhatsApp de la empresa (Cloud API) con una plantilla de utilidad aprobada por Meta, de 07:00 a 21:00 y
+            respetando las restricciones de contacto del cliente. Si no hay una hora permitida antes de la visita, ese recordatorio no se
+            envía. El cliente puede tocar "Confirmo asistencia" o "Necesito reprogramar" y se avisa al asesor.
+          </p>
+          <label className="flex items-start gap-3 p-3 border rounded-lg bg-gray-50 mb-3">
+            <input type="checkbox" className="mt-1" checked={settings.remindersEnabled} disabled={!canEdit} onChange={(e) => patch({ remindersEnabled: e.target.checked })} />
+            <span>
+              <span className="block text-sm font-medium text-gray-800">Enviar recordatorios de visitas</span>
+              <span className="block text-xs text-gray-600">Actívalo cuando Meta haya aprobado la plantilla.</span>
+            </span>
+          </label>
+          <div className="flex flex-wrap gap-6 text-sm mb-4 pl-1">
+            <label className="flex items-center gap-2">
+              <input type="checkbox" checked={settings.reminder24h} disabled={!canEdit} onChange={(e) => patch({ reminder24h: e.target.checked })} />
+              24 horas antes <span className="text-xs text-gray-500">(si se agendó con más de 20 h)</span>
+            </label>
+            <label className="flex items-center gap-2">
+              <input type="checkbox" checked={settings.reminder2h} disabled={!canEdit} onChange={(e) => patch({ reminder2h: e.target.checked })} />
+              2 horas antes <span className="text-xs text-gray-500">(entre 3 h y 1 h antes)</span>
+            </label>
+          </div>
+          <div className="max-w-sm">
+            <label className="block text-xs font-medium text-gray-600 mb-1">Nombre de la plantilla en Meta</label>
+            <input
+              className={input}
+              value={settings.reminderTemplateName ?? ''}
+              placeholder="recordatorio_visita"
+              disabled={!canEdit}
+              onChange={(e) => patch({ reminderTemplateName: e.target.value })}
+            />
+          </div>
+        </div>
+
+        <div>
+          <h3 className="text-lg font-semibold text-gray-800 mb-1 pb-2 border-b flex items-center gap-2">
+            <MessageCircleQuestion size={20} /> Seguimiento de leads fríos
+          </h3>
+          <p className="text-xs text-gray-500 mb-4">
+            A los leads <strong>Interesados</strong> que dejaron de responder se les escribe con una plantilla de marketing ("¿Te sigue
+            interesando…?"), en el horario de envío de los avisos y respetando sus restricciones. No se envía si tienen una visita
+            agendada, si pidieron no recibir avisos o si el bot está pausado (en ese caso se avisa al asesor). Se pausa sola si Meta baja la
+            calidad del número.
+          </p>
+          <label className="flex items-start gap-3 p-3 border rounded-lg bg-gray-50 mb-4">
+            <input type="checkbox" className="mt-1" checked={settings.followupsEnabled} disabled={!canEdit} onChange={(e) => patch({ followupsEnabled: e.target.checked })} />
+            <span>
+              <span className="block text-sm font-medium text-gray-800">Enviar seguimiento a leads fríos</span>
+              <span className="block text-xs text-gray-600">Actívalo cuando Meta haya aprobado la plantilla.</span>
+            </span>
+          </label>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-2xl">
+            <div>
+              <label className="block text-xs font-medium text-gray-600 mb-1">Días sin respuesta</label>
+              <input type="number" min={1} max={30} className={input} value={settings.followupAfterDays} disabled={!canEdit}
+                onChange={(e) => patch({ followupAfterDays: Number(e.target.value) })} />
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-gray-600 mb-1">Máximo de seguimientos</label>
+              <input type="number" min={1} max={5} className={input} value={settings.followupMax} disabled={!canEdit}
+                onChange={(e) => patch({ followupMax: Number(e.target.value) })} />
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-gray-600 mb-1">Plantilla en Meta</label>
+              <input className={input} value={settings.followupTemplateName ?? ''} placeholder="seguimiento_interes" disabled={!canEdit}
+                onChange={(e) => patch({ followupTemplateName: e.target.value })} />
+            </div>
+          </div>
+          <p className="text-xs text-gray-500 mt-2">
+            Ejemplo: con 3 días y máximo 2, un lead que no responde recibe un mensaje a los 3 días y otro a los 6. Si vuelve a escribir, la
+            cuenta se reinicia.
+          </p>
+        </div>
+      </div>
+
+      {canEdit && SAVE_LABEL[view] && (
         <div className="flex justify-end mt-8 pt-6 border-t border-gray-200">
           <button type="button" onClick={save} disabled={saving}
             className="bg-blue-600 text-white px-6 py-2.5 rounded-lg hover:bg-blue-700 flex items-center gap-2 font-medium disabled:bg-blue-400">
-            <Save size={20} /> {saving ? 'Guardando…' : view === 'agent' ? 'Guardar configuración del agente' : view === 'alerts' ? 'Guardar avisos' : 'Guardar agenda'}
+            <Save size={20} /> {saving ? 'Guardando…' : SAVE_LABEL[view]}
           </button>
         </div>
       )}
