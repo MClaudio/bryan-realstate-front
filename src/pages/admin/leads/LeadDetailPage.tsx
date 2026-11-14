@@ -183,6 +183,9 @@ export default function LeadDetailPage() {
 
   if (!lead) return <p className="text-sm text-gray-500">Cargando…</p>;
 
+  // Pausado = el lead o cualquiera de sus conversaciones (un asesor respondió desde Chatwoot o su celular).
+  const botPaused = lead.botPaused || lead.conversations.some((c) => c.botPaused);
+
   const patch = async (body: Record<string, unknown>, okMsg: string) => {
     try {
       await api.patch(`/leads/${lead.id}`, body);
@@ -269,9 +272,10 @@ export default function LeadDetailPage() {
             </select>
           </div>
           {canEdit && (
-            <button type="button" onClick={() => patch({ botPaused: !lead.botPaused }, lead.botPaused ? 'Asistente reactivado' : 'Asistente pausado')}
-              className={`text-sm px-3 py-1.5 rounded border flex items-center gap-1 ${lead.botPaused ? 'border-yellow-300 bg-yellow-50 text-yellow-800' : 'border-gray-300 text-gray-700'}`}>
-              <Bot size={16} /> {lead.botPaused ? 'Asistente pausado (reactivar)' : 'Pausar asistente'}
+            <button type="button" onClick={() => patch({ botPaused: !botPaused }, botPaused ? 'Asistente reactivado' : 'Asistente pausado')}
+              title={botPaused ? 'El asistente no responde en este lead (lo pausó el equipo o un asesor respondió). Pulsa para reactivarlo.' : 'Pausa al asistente en este lead'}
+              className={`text-sm px-3 py-1.5 rounded border flex items-center gap-1 ${botPaused ? 'border-yellow-300 bg-yellow-50 text-yellow-800' : 'border-gray-300 text-gray-700'}`}>
+              <Bot size={16} /> {botPaused ? 'Asistente pausado (reactivar)' : 'Pausar asistente'}
             </button>
           )}
           {lead.client ? (
