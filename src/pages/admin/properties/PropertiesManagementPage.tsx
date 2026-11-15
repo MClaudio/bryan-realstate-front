@@ -358,7 +358,7 @@ export const PropertiesManagementPage = () => {
                   navigate(`/admin/propiedades/ver/${property.id}`);
                 }
               }}
-              className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden hover:shadow-md transition-shadow cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="min-w-0 bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden hover:shadow-md transition-shadow cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500"
             >
               {/* Property Image */}
               <div className="relative h-48 bg-gray-100">
@@ -409,12 +409,12 @@ export const PropertiesManagementPage = () => {
 
               {/* Property Details */}
               <div className="p-5">
-                <div className="flex items-start justify-between mb-3">
-                  <div>
+                <div className="flex items-start justify-between gap-3 mb-3">
+                  <div className="min-w-0 flex-1">
                     <h3 className="font-semibold text-gray-900 text-lg">
                       {property.code}
                     </h3>
-                    <p className="text-sm text-gray-600 truncate">
+                    <p className="text-sm text-gray-600 truncate" title={property.address}>
                       {property.address}
                     </p>
                     {(property.city?.name || property.referenceSector) && (
@@ -425,7 +425,7 @@ export const PropertiesManagementPage = () => {
                       </p>
                     )}
                   </div>
-                  <span className="bg-blue-100 text-blue-800 px-2 py-1 rounded text-xs font-medium">
+                  <span className="shrink-0 bg-blue-100 text-blue-800 px-2 py-1 rounded text-xs font-medium">
                     {PROPERTY_TYPE_LABELS[property.propertyType] ??
                       property.propertyType}
                   </span>
@@ -435,7 +435,7 @@ export const PropertiesManagementPage = () => {
                   <p className="text-2xl font-bold text-gray-900">
                     ${Number(property.price).toLocaleString()}
                   </p>
-                  <p className="text-sm text-gray-500">
+                  <p className="text-sm text-gray-500 truncate">
                     Asesor: {property.advisor?.firstName}{" "}
                     {property.advisor?.lastName}
                   </p>
