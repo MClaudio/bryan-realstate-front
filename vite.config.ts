@@ -11,6 +11,8 @@ export default defineConfig({
   server: {
     port: 5173,
     host: true,
+    // Túneles https para probar OAuth en local (Meta/TikTok/Google). Solo afecta al servidor de desarrollo.
+    allowedHosts: ['.trycloudflare.com'],
     proxy: {
       '/api': {
         target: 'http://localhost:3000',
@@ -53,6 +55,7 @@ export default defineConfig({
   preview: {
     port: 4173,
     host: true,
+    allowedHosts: ['.trycloudflare.com'],
     proxy: {
       '/api': {
         target: 'http://localhost:3000',

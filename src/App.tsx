@@ -31,6 +31,7 @@ import { ClientsManagementPage } from './pages/admin/clients/ClientsManagementPa
 import { ClientFormPage } from './pages/admin/clients/ClientFormPage';
 import { GoogleOAuthCallbackPage } from './pages/admin/clients/GoogleOAuthCallbackPage';
 import { ConfigurationPage } from './pages/admin/configuration/ConfigurationPage';
+import { ProviderOAuthCallbackPage } from './pages/admin/configuration/ProviderOAuthCallbackPage';
 import { FilesManagementPage } from './pages/admin/files/FilesManagementPage';
 import { BlacklistManagementPage } from './pages/admin/blacklist/BlacklistManagementPage';
 import { BlacklistFormPage } from './pages/admin/blacklist/BlacklistFormPage';
@@ -60,6 +61,8 @@ function App() {
             <Route path="/admin/reset-password" element={<ResetPasswordPage />} />
             <Route path="/reset-password" element={<ResetPasswordPage />} />
             <Route path="/oauth/google/callback" element={<GoogleOAuthCallbackPage />} />
+            <Route path="/oauth/meta/callback" element={<ProviderOAuthCallbackPage provider="meta" />} />
+            <Route path="/oauth/tiktok/callback" element={<ProviderOAuthCallbackPage provider="tiktok" />} />
 
             {/* Protected Admin Routes */}
             <Route element={<ProtectedRoute />}>

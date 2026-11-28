@@ -1,6 +1,7 @@
 import { Outlet, Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { GoogleStatusBadge } from './GoogleStatusBadge';
+import { WhatsappStatusBadge } from './WhatsappStatusBadge';
 import { useTheme } from '../../context/ThemeContext';
 import { 
   LayoutDashboard, 
@@ -543,6 +544,7 @@ export const AdminLayout = () => {
             </h1>
           </div>
           <div className="flex items-center gap-4">
+            <WhatsappStatusBadge />
             <GoogleStatusBadge />
             <OpenAiCreditBadge />
             <div className="relative" ref={themeMenuRef}>

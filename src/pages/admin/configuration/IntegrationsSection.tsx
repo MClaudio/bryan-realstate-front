@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import { PlugZap, RefreshCw, RotateCcw } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import api, { humanizeAxiosError } from '../../../services/api';
 import { useAuth } from '../../../context/AuthContext';
 import { toastError, toastSuccess } from '../../../utils/alerts';
 import { formatDateTime, timeAgo } from '../../../utils/leadLabels';
 
 interface SourceStatus {
-  source: 'META' | 'TIKTOK' | 'CHATWOOT' | 'EVOLUTION' | 'N8N';
+  source: 'META' | 'INSTAGRAM' | 'WHATSAPP' | 'TIKTOK' | 'GOOGLE' | 'CHATWOOT' | 'EVOLUTION' | 'N8N';
   lastEventAt: string | null;
   lastError: string | null;
   credentialExpiresAt: string | null;
@@ -27,8 +28,11 @@ interface FailedEvent {
 }
 
 const LABEL: Record<SourceStatus['source'], string> = {
-  META: 'Facebook / Instagram (comentarios)',
+  META: 'Facebook (página y comentarios)',
+  INSTAGRAM: 'Instagram (comentarios)',
+  WHATSAPP: 'WhatsApp Cloud API (línea EMPRESA)',
   TIKTOK: 'TikTok (comentarios)',
+  GOOGLE: 'Google (contactos y calendario)',
   CHATWOOT: 'Chatwoot (WhatsApp Empresa, Messenger, Instagram)',
   EVOLUTION: 'Evolution (WhatsApp Admin y Asesor)',
   N8N: 'n8n',
@@ -82,7 +86,8 @@ export default function IntegrationsSection() {
         </button>
       </div>
       <p className="text-xs text-gray-500 -mt-4">
-        Las claves y tokens viven en n8n; aquí solo se ve el estado. Si una credencial está por vencer o falla, se reconecta en n8n.
+        Aquí se ve el estado de cada fuente. Las claves y tokens de Google, Meta, TikTok y WhatsApp se gestionan en{' '}
+        <Link to="/admin/configuracion?tab=connections" className="text-blue-600 hover:underline">Configuración → Conexiones</Link>; los de Chatwoot y Evolution siguen en n8n.
       </p>
 
       {loading && <p className="text-sm text-gray-500">Cargando…</p>}
@@ -97,7 +102,8 @@ export default function IntegrationsSection() {
               <p className="text-gray-600">Últimas 24 h: {s.events24h} eventos{s.failed24h ? <span className="text-red-600"> · {s.failed24h} fallidos</span> : ''}</p>
               {s.credentialExpiresAt && (
                 <p className={expiresSoon(s.credentialExpiresAt) ? 'text-red-600' : 'text-gray-600'}>
-                  Credencial vence: {formatDateTime(s.credentialExpiresAt)}{expiresSoon(s.credentialExpiresAt) ? ' — reconectar en n8n' : ''}
+                  Credencial vence: {formatDateTime(s.credentialExpiresAt)}
+                  {expiresSoon(s.credentialExpiresAt) ? (['CHATWOOT', 'EVOLUTION', 'N8N'].includes(s.source) ? ' — reconectar en n8n' : ' — revisar en Conexiones') : ''}
                 </p>
               )}
               {s.lastError && <p className="text-red-600">Error reportado: {s.lastError}</p>}

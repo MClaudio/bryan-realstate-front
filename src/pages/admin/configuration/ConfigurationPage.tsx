@@ -2,14 +2,15 @@ import { useState, useEffect } from 'react';
 import { Can } from '../../../components/common/Can';
 import { useForm } from 'react-hook-form';
 import api, { resolveFileUrl } from '../../../services/api';
-import { Save, Building, Phone, Mail, Globe, Upload, Share2, MessageCircle, Bot, CalendarClock, BellRing, AlarmClock, BookOpen, ShieldAlert, PlugZap, type LucideIcon } from 'lucide-react';
+import { Save, Building, Phone, Mail, Globe, Upload, Share2, MessageCircle, Bot, CalendarClock, BellRing, AlarmClock, BookOpen, ShieldAlert, PlugZap, KeyRound, type LucideIcon } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import { alertError, alertConfirm, toastSuccess, toastError } from '../../../utils/alerts';
 import WhatsappLinesSection from './WhatsappLinesSection';
 import AgentSettingsSection, { type AgentView } from './AgentSettingsSection';
 import IntegrationsSection from './IntegrationsSection';
+import ConnectionsSection from './ConnectionsSection';
 
-type ConfigTab = 'empresa' | 'contacto' | 'whatsapp' | 'integrations' | AgentView;
+type ConfigTab = 'empresa' | 'contacto' | 'whatsapp' | 'connections' | 'integrations' | AgentView;
 
 /** Tabs de Configuración, agrupadas por tema. */
 const CONFIG_TABS: { id: ConfigTab; label: string; shortLabel: string; icon: LucideIcon }[] = [
@@ -22,6 +23,7 @@ const CONFIG_TABS: { id: ConfigTab; label: string; shortLabel: string; icon: Luc
   { id: 'outreach', label: 'Recordatorios y seguimiento', shortLabel: 'Seguim.', icon: AlarmClock },
   { id: 'faq', label: 'Información para el agente', shortLabel: 'Info IA', icon: BookOpen },
   { id: 'audit', label: 'Auditoría IA', shortLabel: 'Auditoría', icon: ShieldAlert },
+  { id: 'connections', label: 'Conexiones', shortLabel: 'Conex.', icon: KeyRound },
   { id: 'integrations', label: 'Integraciones', shortLabel: 'Integr.', icon: PlugZap },
 ];
 const AGENT_TABS: ConfigTab[] = ['agent', 'schedule', 'alerts', 'outreach', 'faq', 'audit'];
@@ -449,6 +451,7 @@ export const ConfigurationPage = () => {
         <div className={activeTab === 'whatsapp' ? 'block' : 'hidden'}>
           <WhatsappLinesSection />
         </div>
+        {activeTab === 'connections' && <ConnectionsSection />}
         {activeTab === 'integrations' && <IntegrationsSection />}
         <div className={isAgentTab ? 'block' : 'hidden'}>
           <AgentSettingsSection view={isAgentTab ? (activeTab as AgentView) : 'agent'} />

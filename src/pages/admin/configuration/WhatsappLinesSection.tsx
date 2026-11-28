@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
-import { MessageCircle, Save } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
+import { MessageCircle, QrCode, Save } from 'lucide-react';
 import api, { humanizeAxiosError } from '../../../services/api';
 import { useAuth } from '../../../context/AuthContext';
 import { toastError, toastSuccess } from '../../../utils/alerts';
+import EvolutionQrModal, { type EvolutionState } from '../../../components/whatsapp/EvolutionQrModal';
 
 type BotMode = 'ON' | 'AFTER_HOURS' | 'OFF';
 
@@ -32,13 +33,21 @@ const LINE_HELP: Record<WhatsappLine['code'], string> = {
   ASESOR: 'Evolution (instancia asesor). Número actual del asesor: se captura todo y el bot se pausa si él responde.',
 };
 
+const CONNECTION_BADGE: Record<EvolutionState, { label: string; classes: string }> = {
+  open: { label: 'Conectado', classes: 'bg-green-100 text-green-700' },
+  connecting: { label: 'Conectando…', classes: 'bg-amber-100 text-amber-700' },
+  close: { label: 'Desconectado', classes: 'bg-red-100 text-red-700' },
+  not_found: { label: 'No existe en Evolution', classes: 'bg-red-100 text-red-700' },
+  unknown: { label: 'Sin respuesta de Evolution', classes: 'bg-gray-100 text-gray-600' },
+};
+
 const BOT_MODE_LABEL: Record<BotMode, string> = {
   ON: 'Responde siempre',
   AFTER_HOURS: 'Solo fuera de horario',
   OFF: 'Apagado (solo captura)',
 };
 
-/** Configuración → Líneas de WhatsApp (sin claves: apikey y tokens viven en n8n). */
+/** Configuración → Líneas de WhatsApp. Las claves nunca llegan al navegador; las líneas de Evolution se vinculan con QR. */
 export default function WhatsappLinesSection() {
   const { can } = useAuth();
   const canEdit = can('configuration', 'edit');
@@ -46,6 +55,21 @@ export default function WhatsappLinesSection() {
   const [users, setUsers] = useState<UserOption[]>([]);
   const [savingId, setSavingId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [evolutionConfigured, setEvolutionConfigured] = useState(false);
+  const [connStates, setConnStates] = useState<Record<string, EvolutionState>>({});
+  const [qrLine, setQrLine] = useState<WhatsappLine | null>(null);
+
+  const loadConnections = useCallback(async () => {
+    try {
+      const { data } = await api.get<{ configured: boolean; lines: { id: string; state: EvolutionState }[] }>(
+        '/whatsapp-lines/connections',
+        { _silent: true } as never,
+      );
+      setConnStates(Object.fromEntries(data.lines.map((l) => [l.id, l.state])));
+    } catch {
+      // No crítico: la tarjeta queda sin estado.
+    }
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -56,7 +80,12 @@ export default function WhatsappLinesSection() {
           api.get('/users', { _silent: true } as never),
         ]);
         if (cancelled) return;
-        if (linesRes.status === 'fulfilled') setLines(linesRes.value.data.lines ?? []);
+        if (linesRes.status === 'fulfilled') {
+          setLines(linesRes.value.data.lines ?? []);
+          const configured = Boolean(linesRes.value.data.evolutionConfigured);
+          setEvolutionConfigured(configured);
+          if (configured) void loadConnections();
+        }
         if (usersRes.status === 'fulfilled') setUsers(usersRes.value.data ?? []);
       } finally {
         if (!cancelled) setLoading(false);
@@ -65,7 +94,7 @@ export default function WhatsappLinesSection() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [loadConnections]);
 
   const patchLocal = (id: string, changes: Partial<WhatsappLine>) =>
     setLines((prev) => prev.map((l) => (l.id === id ? { ...l, ...changes } : l)));
@@ -104,7 +133,10 @@ export default function WhatsappLinesSection() {
         <MessageCircle size={20} /> Líneas de WhatsApp
       </h3>
       <p className="text-xs text-gray-500 mb-4">
-        Las claves de Evolution y de WhatsApp Cloud API no se guardan aquí: viven en las credenciales de n8n.
+        Las instancias de Evolution se crean y configuran en Evolution; aquí solo se vinculan con el QR (también
+        desde el aviso de WhatsApp del encabezado). La API Key de Evolution vive en el .env del backend y no llega
+        al navegador.
+        {!evolutionConfigured && ' Para ver el estado y generar el QR, define EVOLUTION_API_URL y EVOLUTION_API_KEY en el backend.'}
       </p>
 
       <div className="space-y-5">
@@ -116,7 +148,26 @@ export default function WhatsappLinesSection() {
                 <span className="ml-2 text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">
                   {line.code} · {line.provider === 'EVOLUTION' ? `Evolution (${line.evolutionInstance})` : 'Cloud API'}
                 </span>
+                {line.provider === 'EVOLUTION' && evolutionConfigured && connStates[line.id] && (
+                  <span
+                    className={`ml-2 text-xs px-2 py-0.5 rounded-full ${CONNECTION_BADGE[connStates[line.id]].classes}`}
+                  >
+                    {CONNECTION_BADGE[connStates[line.id]].label}
+                  </span>
+                )}
               </div>
+              {line.provider === 'EVOLUTION' && line.evolutionInstance && canEdit && evolutionConfigured && (
+                <button
+                  type="button"
+                  onClick={() => setQrLine(line)}
+                  disabled={connStates[line.id] === 'open' || connStates[line.id] === 'not_found'}
+                  title={connStates[line.id] === 'open' ? 'La línea ya está conectada' : undefined}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm text-white bg-green-600 hover:bg-green-700 disabled:bg-gray-300 disabled:cursor-not-allowed"
+                >
+                  <QrCode size={16} />
+                  Conectar / Generar QR
+                </button>
+              )}
               <label className="flex items-center gap-2 text-sm text-gray-700">
                 <input
                   type="checkbox"
@@ -227,6 +278,15 @@ export default function WhatsappLinesSection() {
           </div>
         ))}
       </div>
+
+      {qrLine && (
+        <EvolutionQrModal
+          lineId={qrLine.id}
+          lineName={qrLine.displayName}
+          onClose={() => setQrLine(null)}
+          onConnected={() => void loadConnections()}
+        />
+      )}
     </div>
   );
 }
