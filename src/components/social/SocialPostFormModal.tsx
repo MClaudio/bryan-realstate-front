@@ -286,7 +286,8 @@ export default function SocialPostFormModal({ open, onClose, onSaved, post, fixe
           {/* Palabras clave */}
           <div>
             <label className="block text-xs font-medium text-gray-600 mb-1">Palabras clave</label>
-            <KeywordChips value={keywords} onChange={setKeywords} placeholder="Ej: gualaceo (Enter para agregar)" />
+            <KeywordChips value={keywords} onChange={setKeywords} placeholder="Ej: gualaceo, casa, lote (separadas por coma)" />
+            <p className="text-xs text-gray-500 mt-1">Puedes poner varias palabras separadas por coma. El comentario se captará si trae cualquiera de ellas.</p>
             <label className="flex items-center gap-2 text-sm text-gray-700 mt-2">
               <input type="checkbox" checked={matchAny} onChange={(e) => setMatchAny(e.target.checked)} />
               Responder a cualquier comentario de esta publicación (aunque no traiga la palabra)

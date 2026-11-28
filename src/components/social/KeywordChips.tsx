@@ -14,14 +14,33 @@ interface Props {
 export default function KeywordChips({ value, onChange, disabled, placeholder, max = 20 }: Props) {
   const [draft, setDraft] = useState('');
 
+  /** Acepta una o varias palabras separadas por coma ("casa, lote, terreno"). */
   const add = (raw: string) => {
-    const kw = normalizeKeyword(raw);
-    if (kw.length < 2 || value.includes(kw) || value.length >= max) {
-      setDraft('');
+    const next = [...value];
+    for (const part of raw.split(/[,;\n]/)) {
+      const kw = normalizeKeyword(part);
+      if (kw.length >= 2 && !next.includes(kw) && next.length < max) next.push(kw);
+    }
+    if (next.length !== value.length) onChange(next);
+    setDraft('');
+  };
+
+  const onDraftChange = (text: string) => {
+    // Al escribir o pegar una coma, lo anterior se convierte en chips.
+    if (/[,;\n]/.test(text)) {
+      const lastSep = Math.max(text.lastIndexOf(','), text.lastIndexOf(';'), text.lastIndexOf('\n'));
+      const done = text.slice(0, lastSep);
+      const rest = text.slice(lastSep + 1);
+      const next = [...value];
+      for (const part of done.split(/[,;\n]/)) {
+        const kw = normalizeKeyword(part);
+        if (kw.length >= 2 && !next.includes(kw) && next.length < max) next.push(kw);
+      }
+      if (next.length !== value.length) onChange(next);
+      setDraft(rest);
       return;
     }
-    onChange([...value, kw]);
-    setDraft('');
+    setDraft(text);
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
@@ -50,7 +69,7 @@ export default function KeywordChips({ value, onChange, disabled, placeholder, m
           className="flex-1 min-w-[140px] outline-none text-sm py-0.5"
           value={draft}
           placeholder={value.length ? '' : placeholder ?? 'Escribe y presiona Enter'}
-          onChange={(e) => setDraft(e.target.value)}
+          onChange={(e) => onDraftChange(e.target.value)}
           onKeyDown={onKeyDown}
           onBlur={() => draft.trim() && add(draft)}
         />
