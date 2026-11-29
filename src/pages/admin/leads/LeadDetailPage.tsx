@@ -48,6 +48,8 @@ interface LeadDetail {
   firstName: string | null;
   lastName: string | null;
   email: string | null;
+  /** WhatsApp que dio por Messenger/Instagram (antes de existir el cliente). */
+  phone: string | null;
   botPaused: boolean;
   lostReason: string | null;
   firstContactAt: string;
@@ -219,7 +221,7 @@ export default function LeadDetailPage() {
   };
 
   const convert = async () => {
-    const phone = lead.identity.kind === 'PHONE' ? lead.identity.externalId : lead.client?.phone ?? '';
+    const phone = lead.identity.kind === 'PHONE' ? lead.identity.externalId : lead.client?.phone || lead.phone || '';
     const { value, isConfirmed } = await Swal.fire({
       title: 'Convertir en cliente',
       html: `
@@ -261,7 +263,7 @@ export default function LeadDetailPage() {
   const channelLabel = IDENTITY_KIND_LABEL[lead.identity.kind] ?? lead.identity.kind;
   const contact = !viaChat
     ? lead.identity.externalId
-    : lead.client?.phone || (lead.identity.username ? `@${lead.identity.username}` : `Sin WhatsApp (${channelLabel})`);
+    : lead.client?.phone || lead.phone || (lead.identity.username ? `@${lead.identity.username}` : `Sin WhatsApp (${channelLabel})`);
 
   return (
     <div>
