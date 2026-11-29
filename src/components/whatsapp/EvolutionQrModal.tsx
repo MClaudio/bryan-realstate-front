@@ -55,8 +55,7 @@ export default function EvolutionQrModal({ lineId, lineName, onClose, onConnecte
       setPairingCode(data.pairingCode);
       setError(data.qr ? null : 'Evolution no devolvió un QR. Prueba a generar otro.');
     } catch (err) {
-      const { title, message } = humanizeAxiosError(err);
-      const text = message ? `${title}: ${message}` : title;
+      const text = humanizeAxiosError(err).message || 'No se pudo generar el QR';
       setError(text);
       toastError(text);
     } finally {

@@ -125,8 +125,8 @@ export default function WhatsappLinesSection() {
       setConnStates((prev) => ({ ...prev, [line.id]: data.state }));
       toastSuccess(`WhatsApp de ${line.displayName} desvinculado`);
     } catch (error) {
-      const { title, message } = humanizeAxiosError(error);
-      toastError(message ? `${title}: ${message}` : title);
+      // Solo el mensaje: el título de humanizeAxiosError habla de "subir archivo".
+      toastError(humanizeAxiosError(error).message || 'No se pudo desvincular la línea');
       void loadConnections();
     } finally {
       setUnlinkingId(null);

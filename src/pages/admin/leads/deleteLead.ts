@@ -26,8 +26,7 @@ export async function confirmAndDeleteLead(lead: { id: string; displayName: stri
     toastSuccess(`Lead ${lead.refCode} eliminado`);
     return true;
   } catch (error) {
-    const { title, message } = humanizeAxiosError(error);
-    toastError(message ? `${title}: ${message}` : title);
+    toastError(humanizeAxiosError(error).message || 'No se pudo eliminar el lead');
     return false;
   }
 }
