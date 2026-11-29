@@ -204,6 +204,7 @@ export const UserFormPage = () => {
             <label className="block text-sm font-medium text-gray-700 mb-1">Rol * <span className="text-gray-400 font-normal">(funciones internas de cada módulo)</span></label>
             <select {...register('type')} className="w-full p-2 border rounded-md">
               <option value="EMPLOYEE">Empleado</option>
+              <option value="SALES_AGENT">Agente vendedor</option>
               <option value="ACCOUNTING">Contabilidad</option>
               <option value="ADMIN">Administrador</option>
             </select>

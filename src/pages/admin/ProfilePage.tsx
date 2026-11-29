@@ -9,6 +9,7 @@ const ROLE_LABELS: Record<string, string> = {
   ADMIN: 'Administrador',
   ACCOUNTING: 'Contabilidad',
   EMPLOYEE: 'Empleado',
+  SALES_AGENT: 'Agente vendedor',
 };
 
 export const ProfilePage = () => {

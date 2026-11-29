@@ -6,7 +6,7 @@ import type { ModuleDef, PermissionAction, Profile } from '../types/permissions'
 interface User {
   id: string;
   username: string;
-  type: 'ADMIN' | 'ACCOUNTING' | 'EMPLOYEE';
+  type: 'ADMIN' | 'ACCOUNTING' | 'EMPLOYEE' | 'SALES_AGENT';
   firstName: string;
   lastName: string;
   hasChangedDefaultPassword?: boolean;

@@ -11,7 +11,7 @@ interface User {
   lastName: string;
   username: string;
   email: string;
-  type: 'ADMIN' | 'ACCOUNTING' | 'EMPLOYEE';
+  type: 'ADMIN' | 'ACCOUNTING' | 'EMPLOYEE' | 'SALES_AGENT';
   phone: string;
   ruc: string;
   isActive: boolean;
@@ -64,6 +64,7 @@ export const UsersManagementPage = () => {
       case 'ADMIN': return 'bg-purple-100 text-purple-700';
       case 'ACCOUNTING': return 'bg-green-100 text-green-700';
       case 'EMPLOYEE': return 'bg-blue-100 text-blue-700';
+      case 'SALES_AGENT': return 'bg-orange-100 text-orange-700';
       default: return 'bg-gray-100 text-gray-700';
     }
   };

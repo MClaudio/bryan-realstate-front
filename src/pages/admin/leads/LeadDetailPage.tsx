@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Bot, CalendarCheck, ExternalLink, MessageSquare, Trash2, UserPlus } from 'lucide-react';
+import { ArrowLeft, Bot, CalendarCheck, CalendarPlus, ExternalLink, MessageSquare, Pencil, Trash2, UserPlus } from 'lucide-react';
 import Swal from 'sweetalert2';
 import api, { humanizeAxiosError } from '../../../services/api';
 import { useAuth } from '../../../context/AuthContext';
@@ -16,6 +16,10 @@ import {
   type LeadStage,
 } from '../../../utils/leadLabels';
 import { confirmAndDeleteLead } from './deleteLead';
+import LeadPropertyPicker from './LeadPropertyPicker';
+import { propertyLabel } from './propertyOption';
+import AppointmentModal from '../appointments/AppointmentModal';
+import { STATUS_BADGE, STATUS_LABEL, type Advisor, type AppointmentStatus } from '../appointments/appointmentTypes';
 
 interface Conversation {
   id: string;
@@ -59,12 +63,12 @@ interface LeadDetail {
   identity: { kind: string; externalId: string; displayName: string | null; username: string | null };
   otherIdentities: { id: string; kind: string; externalId: string; username: string | null }[];
   client: { id: string; firstName: string; lastName: string; phone: string; notes: string | null; interestDescription: string | null; alertsPreference: string } | null;
-  property: { id: string; code: string; address: string; propertyType: string; price: string; city: { name: string } | null } | null;
+  property: { id: string; code: string; address: string; propertyType: string; referenceSector?: string | null; price: string; city: { name: string } | null } | null;
   assignedUser: { id: string; firstName: string; lastName: string } | null;
   socialPost: { id: string; platform: string; permalink: string | null } | null;
   events: { id: string; type: string; detail: Record<string, unknown> | null; actor: string | null; createdAt: string }[];
   conversations: Conversation[];
-  appointments: { id: string; startsAt: string; status: string; property: { code: string } | null }[];
+  appointments: { id: string; startsAt: string; status: AppointmentStatus; property: { code: string } | null }[];
   comments: { id: string; platform: string; text: string; status: string; matchedKeyword: string | null; commentedAt: string; error: string | null }[];
 }
 
@@ -99,6 +103,7 @@ const EVENT_LABEL: Record<string, string> = {
   etapa: 'Cambio de etapa',
   asignacion: 'Asignación',
   propiedad: 'Propiedad de interés',
+  propiedad_interes: 'Propiedad de interés',
   bot_pausado: 'Bot pausado',
   bot_reactivado: 'Bot reactivado',
   aviso: 'Preferencia de avisos',
@@ -153,6 +158,10 @@ const describeEvent = (e: LeadDetail['events'][number]): string => {
   if (e.type === 'seguimiento_asesor') return `Sin actividad hace ${String(d.dias ?? '?')} días`;
   if (e.type === 'seguimiento_respuesta') return FOLLOWUP_ANSWER[String(d.respuesta)] ?? String(d.respuesta ?? '');
   if (e.type === 'enlace_ref') return String(d.ref ?? '');
+  if (e.type === 'propiedad' || e.type === 'propiedad_interes') {
+    if (d.codigo) return `${String(d.codigo)}${d.por ? ' (la eligió el asistente)' : ''}`;
+    return d.a === null ? 'Quitada' : '';
+  }
   return '';
 };
 
@@ -161,11 +170,17 @@ export default function LeadDetailPage() {
   const { can } = useAuth();
   const canEdit = can('leads', 'edit');
   const canDelete = can('leads', 'delete');
+  const canSeeAppointments = can('appointments', 'access');
+  const canCreateAppointment = can('appointments', 'create');
   const navigate = useNavigate();
   const [lead, setLead] = useState<LeadDetail | null>(null);
   const [messages, setMessages] = useState<MessageRow[]>([]);
   const [activeConv, setActiveConv] = useState<string | null>(null);
   const [users, setUsers] = useState<UserOption[]>([]);
+  const [pickingProperty, setPickingProperty] = useState(false);
+  const [apptModal, setApptModal] = useState<{ kind: 'view'; id: string } | { kind: 'create' } | null>(null);
+  const [advisors, setAdvisors] = useState<Advisor[] | null>(null);
+  const closeAppt = useCallback(() => setApptModal(null), []);
 
   const fetchLead = useCallback(
     () => Promise.all([api.get(`/leads/${id}`), api.get(`/leads/${id}/messages`)]),
@@ -194,6 +209,15 @@ export default function LeadDetailPage() {
       cancelled = true;
     };
   }, [fetchLead, apply]);
+
+  // Agentes para el modal de citas: se cargan la primera vez que se abre.
+  useEffect(() => {
+    if (!apptModal || advisors) return;
+    api
+      .get<Advisor[]>('/users/advisors', { _silent: true } as never)
+      .then(({ data }) => setAdvisors(data))
+      .catch(() => setAdvisors([]));
+  }, [apptModal, advisors]);
 
   if (!lead) return <p className="text-sm text-gray-500">Cargando…</p>;
 
@@ -352,12 +376,38 @@ export default function LeadDetailPage() {
           </section>
 
           <section className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 text-sm space-y-2">
-            <h2 className="font-semibold text-gray-800">Propiedad de interés</h2>
-            {lead.property ? (
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="font-semibold text-gray-800">Propiedad de interés</h2>
+              {canEdit && lead.property && !pickingProperty && (
+                <button type="button" onClick={() => setPickingProperty(true)} className="text-xs text-blue-600 hover:underline flex items-center gap-1">
+                  <Pencil size={12} /> Cambiar
+                </button>
+              )}
+            </div>
+            {lead.property && !pickingProperty && (
               <Link to={`/admin/propiedades/ver/${lead.property.id}`} className="text-blue-700 hover:underline">
                 {lead.property.code} – {lead.property.address}{lead.property.city ? `, ${lead.property.city.name}` : ''}
               </Link>
-            ) : <p className="text-gray-500">Todavía no definida.</p>}
+            )}
+            {!lead.property && !pickingProperty && (
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-gray-500">Todavía no definida.</p>
+                {canEdit && (
+                  <button type="button" onClick={() => setPickingProperty(true)} className="text-xs px-2 py-1 rounded border border-blue-300 text-blue-700 hover:bg-blue-50">
+                    Asignar propiedad
+                  </button>
+                )}
+              </div>
+            )}
+            {pickingProperty && (
+              <LeadPropertyPicker
+                onCancel={() => setPickingProperty(false)}
+                onPick={async (p) => {
+                  setPickingProperty(false);
+                  await patch({ propertyId: p.id }, `Propiedad de interés: ${propertyLabel(p)}`);
+                }}
+              />
+            )}
             {lead.socialPost?.permalink && (
               <a href={lead.socialPost.permalink} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-xs text-blue-600 hover:underline">
                 <ExternalLink size={12} /> Publicación de origen ({lead.socialPost.platform})
@@ -366,10 +416,34 @@ export default function LeadDetailPage() {
           </section>
 
           <section className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 text-sm space-y-2">
-            <h2 className="font-semibold text-gray-800 flex items-center gap-1"><CalendarCheck size={16} /> Citas</h2>
-            {lead.appointments.length === 0 ? <p className="text-gray-500">Sin citas.</p> : lead.appointments.map((a) => (
-              <p key={a.id}>{formatDateTime(a.startsAt)} · {a.property?.code ?? '—'} · <span className="text-gray-500">{a.status}</span></p>
-            ))}
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="font-semibold text-gray-800 flex items-center gap-1"><CalendarCheck size={16} /> Citas</h2>
+              {canCreateAppointment && (
+                <button type="button" onClick={() => setApptModal({ kind: 'create' })}
+                  className="text-xs px-2 py-1 rounded bg-blue-600 text-white hover:bg-blue-700 flex items-center gap-1">
+                  <CalendarPlus size={13} /> Agendar cita
+                </button>
+              )}
+            </div>
+            {lead.appointments.length === 0 ? <p className="text-gray-500">Sin citas.</p> : lead.appointments.map((a) => {
+              const row = (
+                <>
+                  <span>{formatDateTime(a.startsAt)}</span>
+                  <span className="text-gray-500"> · {a.property?.code ?? 'propiedad por confirmar'}</span>
+                  <span className={`ml-2 text-[11px] px-1.5 py-0.5 rounded ${STATUS_BADGE[a.status] ?? 'bg-gray-100 text-gray-700'}`}>
+                    {STATUS_LABEL[a.status] ?? a.status}
+                  </span>
+                </>
+              );
+              return canSeeAppointments ? (
+                <button key={a.id} type="button" onClick={() => setApptModal({ kind: 'view', id: a.id })}
+                  title="Ver y gestionar la cita" className="block w-full text-left rounded px-1 -mx-1 py-0.5 hover:bg-blue-50">
+                  {row}
+                </button>
+              ) : (
+                <p key={a.id}>{row}</p>
+              );
+            })}
           </section>
         </div>
 
@@ -434,6 +508,34 @@ export default function LeadDetailPage() {
           </section>
         </div>
       </div>
+
+      {apptModal && advisors && (
+        <AppointmentModal
+          mode={apptModal}
+          preset={
+            apptModal.kind === 'create'
+              ? {
+                  target: {
+                    kind: 'lead',
+                    id: lead.id,
+                    label: `Lead ${lead.refCode} – ${lead.displayName}`,
+                    propertyId: lead.property?.id ?? null,
+                    assignedUserId: lead.assignedUser?.id ?? null,
+                  },
+                  property: lead.property ? { id: lead.property.id, label: propertyLabel(lead.property) } : null,
+                }
+              : undefined
+          }
+          advisors={advisors}
+          canEdit={apptModal.kind === 'create' ? canCreateAppointment : can('appointments', 'edit')}
+          canDelete={can('appointments', 'delete')}
+          onClose={closeAppt}
+          onSaved={() => {
+            setApptModal(null);
+            load();
+          }}
+        />
+      )}
     </div>
   );
 }

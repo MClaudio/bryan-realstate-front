@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { BellRing, CalendarClock, CloudOff, ExternalLink, MapPin, Search, Trash2, User, X } from 'lucide-react';
 import api, { humanizeAxiosError } from '../../../services/api';
+import { useAuth } from '../../../context/AuthContext';
 import { alertConfirm, alertError, toastError, toastSuccess } from '../../../utils/alerts';
 import {
   type Advisor,
@@ -23,11 +24,13 @@ interface SearchResult {
   properties: { id: string; code: string; address: string; propertyType: string; city: { name: string } | null }[];
 }
 
-type Target = { kind: 'lead' | 'client'; id: string; label: string; propertyId?: string | null; assignedUserId?: string | null };
+export type Target = { kind: 'lead' | 'client'; id: string; label: string; propertyId?: string | null; assignedUserId?: string | null };
 
 interface Props {
   /** Ver o editar una cita existente, o crear una nueva. */
   mode: { kind: 'view'; id: string } | { kind: 'create'; start?: Date };
+  /** Al crear desde un lead: ya viene elegido el lead, su propiedad de interés y su asesor. */
+  preset?: { target: Target; property?: { id: string; label: string } | null };
   advisors: Advisor[];
   canEdit: boolean;
   /** Permiso Citas → eliminar: muestra el botón para borrar la cita. */
@@ -57,7 +60,7 @@ const withClashConfirm = async <T,>(send: (force: boolean) => Promise<T>): Promi
 };
 
 /** Modal de cita: vista previa, agente asignado, estado, notas y reprogramación; o formulario de nueva cita. */
-export default function AppointmentModal({ mode, advisors, canEdit, canDelete, onClose, onSaved }: Props) {
+export default function AppointmentModal({ mode, preset, advisors, canEdit, canDelete, onClose, onSaved }: Props) {
   const creating = mode.kind === 'create';
   const [appt, setAppt] = useState<Appointment | null>(null);
   const [loading, setLoading] = useState(!creating);
@@ -74,15 +77,20 @@ export default function AppointmentModal({ mode, advisors, canEdit, canDelete, o
   const [date, setDate] = useState(initial.date);
   const [time, setTime] = useState(initial.time);
   const [durationMin, setDurationMin] = useState(initial.durationMin);
-  const [assignedUserId, setAssignedUserId] = useState('');
+  // El agente vendedor no elige el agente: sus citas nuevas son suyas y en las existentes no lo cambia.
+  const { user } = useAuth();
+  const lockAgent = user?.type === 'SALES_AGENT';
+  const [assignedUserId, setAssignedUserId] = useState(
+    creating ? (lockAgent && user ? user.id : (preset?.target.assignedUserId ?? '')) : '',
+  );
   const [status, setStatus] = useState<AppointmentStatus>('AGENDADA');
   const [notes, setNotes] = useState('');
 
   // Solo al crear
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<SearchResult | null>(null);
-  const [target, setTarget] = useState<Target | null>(null);
-  const [property, setProperty] = useState<{ id: string; label: string } | null>(null);
+  const [target, setTarget] = useState<Target | null>(creating ? (preset?.target ?? null) : null);
+  const [property, setProperty] = useState<{ id: string; label: string } | null>(creating ? (preset?.property ?? null) : null);
 
   useEffect(() => {
     if (mode.kind !== 'view') return;
@@ -301,7 +309,7 @@ export default function AppointmentModal({ mode, advisors, canEdit, canDelete, o
                       <button key={`l-${l.id}`} type="button" className="w-full text-left px-3 py-1.5 hover:bg-blue-50"
                         onClick={() => {
                           setTarget({ kind: 'lead', id: l.id, label: `Lead ${l.refCode} – ${[l.firstName, l.lastName].filter(Boolean).join(' ') || 'sin nombre'}`, propertyId: l.propertyId, assignedUserId: l.assignedUserId });
-                          if (!assignedUserId && l.assignedUserId) setAssignedUserId(l.assignedUserId);
+                          if (!lockAgent && !assignedUserId && l.assignedUserId) setAssignedUserId(l.assignedUserId);
                           setQuery('');
                         }}>
                         <span className="text-xs text-gray-500 mr-2">Lead</span>{l.refCode} · {[l.firstName, l.lastName].filter(Boolean).join(' ') || 'sin nombre'}
@@ -360,7 +368,7 @@ export default function AppointmentModal({ mode, advisors, canEdit, canDelete, o
               </div>
               <div className="md:col-span-2">
                 <label className={label} htmlFor="appt-agent">Agente que atiende</label>
-                <select id="appt-agent" className={input} value={assignedUserId} disabled={!editable} onChange={(e) => setAssignedUserId(e.target.value)}>
+                <select id="appt-agent" className={input} value={assignedUserId} disabled={!editable || lockAgent} onChange={(e) => setAssignedUserId(e.target.value)}>
                   <option value="">Sin asignar</option>
                   {advisors.map((a) => (
                     <option key={a.id} value={a.id}>
@@ -368,6 +376,7 @@ export default function AppointmentModal({ mode, advisors, canEdit, canDelete, o
                     </option>
                   ))}
                 </select>
+                {lockAgent && <p className="text-[11px] text-gray-500 mt-0.5">Como agente vendedor no puedes cambiar el agente que atiende.</p>}
                 {selectedAdvisor && !selectedAdvisor.hasWhatsapp && (
                   <p className="text-[11px] text-amber-700 mt-0.5">No tiene WhatsApp en su perfil: recibirá el aviso solo en la plataforma.</p>
                 )}

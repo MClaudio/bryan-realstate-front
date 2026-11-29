@@ -106,15 +106,21 @@ function AppointmentEventContent({ arg }: { arg: EventContentArg }) {
  * Las horas se muestran en la hora del navegador (el equipo trabaja en Ecuador).
  */
 export default function AppointmentsPage() {
-  const { can } = useAuth();
+  const { can, user } = useAuth();
   const canEdit = can('appointments', 'edit');
   const [searchParams, setSearchParams] = useSearchParams();
   const [range, setRange] = useState<{ from: string; to: string } | null>(null);
   const [items, setItems] = useState<Appointment[]>([]);
   const [advisors, setAdvisors] = useState<Advisor[]>([]);
-  const [agentFilter, setAgentFilter] = useState('');
+  // El agente vendedor abre Citas filtrado por sus propias citas (puede cambiar el filtro).
+  const [agentFilter, setAgentFilter] = useState(() => (user?.type === 'SALES_AGENT' ? user.id : ''));
   const [hideCancelled, setHideCancelled] = useState(true);
   const [modal, setModal] = useState<ModalState>(null);
+  // En celular la semana no se lee (7 columnas angostas): se abre en Lista. Se decide al entrar; luego el usuario
+  // puede cambiar de vista con los botones.
+  const [initialView] = useState(() =>
+    typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches ? 'listWeek' : 'timeGridWeek',
+  );
   const loadSeq = useRef(0);
 
   useEffect(() => {
@@ -240,7 +246,7 @@ export default function AppointmentsPage() {
         <FullCalendar
           plugins={[dayGridPlugin, timeGridPlugin, listPlugin, interactionPlugin]}
           locale={esLocale}
-          initialView="timeGridWeek"
+          initialView={initialView}
           headerToolbar={{ left: 'prev,next today', center: 'title', right: 'listWeek,timeGridDay,timeGridWeek,dayGridMonth' }}
           buttonText={{ today: 'Hoy', list: 'Lista', day: 'Día', week: 'Semana', month: 'Mes' }}
           height="auto"
