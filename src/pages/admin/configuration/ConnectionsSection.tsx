@@ -304,6 +304,12 @@ function ConnectionCard({
           </p>
         )}
         {item.provider === 'META' && c.webhookSubscribedAt && <p className="text-xs text-gray-500">Webhooks registrados el {formatDateTime(c.webhookSubscribedAt)}</p>}
+        {item.provider === 'META' && c.webhookLastTestAt && (
+          <p className="text-xs text-gray-500">
+            <CheckCircle2 size={12} className="inline text-green-600" /> Última prueba de Meta recibida el {formatDateTime(c.webhookLastTestAt)}
+            {c.webhookLastTestField ? ` (${c.webhookLastTestField})` : ''}
+          </p>
+        )}
         {item.lastError && <p className="text-red-600 text-xs">Último error: {item.lastError}</p>}
         {item.google?.missingScopes?.length ? <p className="text-red-600 text-xs">Faltan permisos: vuelve a conectar Google.</p> : null}
       </div>
