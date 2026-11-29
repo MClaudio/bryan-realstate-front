@@ -71,6 +71,14 @@ interface UserOption {
   lastName: string;
 }
 
+/** Canal del id del chat cuando no es un teléfono. */
+const IDENTITY_KIND_LABEL: Record<string, string> = {
+  MESSENGER_PSID: 'Messenger',
+  INSTAGRAM_IGSID: 'Instagram',
+  FACEBOOK_USER: 'Facebook',
+  TIKTOK_USER: 'TikTok',
+};
+
 const EVENT_LABEL: Record<string, string> = {
   lead_creado: 'Lead creado',
   comentario: 'Comentó en una publicación',
@@ -208,7 +216,7 @@ export default function LeadDetailPage() {
   };
 
   const convert = async () => {
-    const phone = lead.identity.kind === 'PHONE' ? lead.identity.externalId : '';
+    const phone = lead.identity.kind === 'PHONE' ? lead.identity.externalId : lead.client?.phone ?? '';
     const { value, isConfirmed } = await Swal.fire({
       title: 'Convertir en cliente',
       html: `
@@ -240,7 +248,13 @@ export default function LeadDetailPage() {
   };
 
   const convMessages = messages.filter((m) => !activeConv || m.conversationId === activeConv);
-  const contact = lead.identity.kind === 'PHONE' ? lead.identity.externalId : lead.identity.username ? `@${lead.identity.username}` : lead.identity.externalId;
+  // Contacto: siempre el WhatsApp (con código de país) si lo hay. Por Messenger/Instagram el id del chat no es un
+  // teléfono: se muestra el número que el cliente dio (queda en su cliente) o "Sin WhatsApp".
+  const viaChat = lead.identity.kind !== 'PHONE';
+  const channelLabel = IDENTITY_KIND_LABEL[lead.identity.kind] ?? lead.identity.kind;
+  const contact = !viaChat
+    ? lead.identity.externalId
+    : lead.client?.phone || (lead.identity.username ? `@${lead.identity.username}` : `Sin WhatsApp (${channelLabel})`);
 
   return (
     <div>
@@ -300,6 +314,11 @@ export default function LeadDetailPage() {
             <p><span className="text-gray-500">Nombre:</span> {[lead.firstName, lead.lastName].filter(Boolean).join(' ') || '—'}</p>
             <p><span className="text-gray-500">Correo:</span> {lead.email ?? '—'}</p>
             <p><span className="text-gray-500">Contacto:</span> {contact}</p>
+            {viaChat && (
+              <p className="text-gray-500 text-xs">
+                {channelLabel}: {lead.identity.username ? `@${lead.identity.username}` : lead.identity.externalId}
+              </p>
+            )}
             {lead.otherIdentities.map((o) => <p key={o.id} className="text-gray-500">También: {o.kind} {o.username ? `@${o.username}` : o.externalId}</p>)}
             {lead.stage === 'PERDIDO' && lead.lostReason && <p><span className="text-gray-500">Motivo de pérdida:</span> {lead.lostReason}</p>}
             <p><span className="text-gray-500">Primera respuesta:</span> {lead.firstResponseAt ? formatDateTime(lead.firstResponseAt) : 'pendiente'}</p>
