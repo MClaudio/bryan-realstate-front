@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type DragEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { AlertTriangle, Download, LayoutGrid, List, Magnet, RefreshCw } from 'lucide-react';
+import { AlertTriangle, Download, LayoutGrid, List, Magnet, RefreshCw, Trash2 } from 'lucide-react';
 import Swal from 'sweetalert2';
 import api, { humanizeAxiosError } from '../../../services/api';
 import { Can } from '../../../components/common/Can';
@@ -17,6 +17,7 @@ import {
   type LeadChannel,
   type LeadStage,
 } from '../../../utils/leadLabels';
+import { confirmAndDeleteLead } from './deleteLead';
 
 export interface LeadListItem {
   id: string;
@@ -50,6 +51,7 @@ const showError = (error: unknown) => {
 export default function LeadsPage() {
   const { can } = useAuth();
   const canEdit = can('leads', 'edit');
+  const canDelete = can('leads', 'delete');
   const [view, setView] = useState<'board' | 'table'>(() => (localStorage.getItem('leads.view') as 'board' | 'table') || 'board');
   const [items, setItems] = useState<LeadListItem[]>([]);
   const [total, setTotal] = useState(0);
@@ -126,6 +128,12 @@ export default function LeadsPage() {
       setItems(before);
       showError(error);
     }
+  };
+
+  const remove = async (lead: LeadListItem) => {
+    if (!(await confirmAndDeleteLead(lead))) return;
+    setItems((list) => list.filter((l) => l.id !== lead.id));
+    setTotal((t) => Math.max(0, t - 1));
   };
 
   const exportCsv = async () => {
@@ -257,6 +265,7 @@ export default function LeadsPage() {
                 <th className="py-3 px-4">Asesor</th>
                 <th className="py-3 px-4">Primer contacto</th>
                 <th className="py-3 px-4">Último mensaje</th>
+                {canDelete && <th className="py-3 px-4 w-12"><span className="sr-only">Acciones</span></th>}
               </tr>
             </thead>
             <tbody>
@@ -280,10 +289,18 @@ export default function LeadsPage() {
                   <td className="py-2 px-4">{lead.assignedUser ? `${lead.assignedUser.firstName} ${lead.assignedUser.lastName}` : <span className="text-gray-400">Sin asignar</span>}</td>
                   <td className="py-2 px-4 whitespace-nowrap">{formatDateTime(lead.firstContactAt)}</td>
                   <td className="py-2 px-4 text-gray-500 max-w-xs truncate">{lead.lastMessage?.content ?? '—'}</td>
+                  {canDelete && (
+                    <td className="py-2 px-4 text-right">
+                      <button type="button" onClick={() => remove(lead)} title="Eliminar lead" aria-label={`Eliminar lead ${lead.displayName}`}
+                        className="p-1.5 rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50">
+                        <Trash2 size={16} />
+                      </button>
+                    </td>
+                  )}
                 </tr>
               ))}
               {items.length === 0 && (
-                <tr><td colSpan={7} className="py-6 text-center text-gray-500">No hay leads con estos filtros.</td></tr>
+                <tr><td colSpan={canDelete ? 8 : 7} className="py-6 text-center text-gray-500">No hay leads con estos filtros.</td></tr>
               )}
             </tbody>
           </table>

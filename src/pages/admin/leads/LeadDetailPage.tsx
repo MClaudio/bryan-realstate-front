@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, Bot, CalendarCheck, ExternalLink, MessageSquare, UserPlus } from 'lucide-react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { ArrowLeft, Bot, CalendarCheck, ExternalLink, MessageSquare, Trash2, UserPlus } from 'lucide-react';
 import Swal from 'sweetalert2';
 import api, { humanizeAxiosError } from '../../../services/api';
 import { useAuth } from '../../../context/AuthContext';
@@ -15,6 +15,7 @@ import {
   type LeadChannel,
   type LeadStage,
 } from '../../../utils/leadLabels';
+import { confirmAndDeleteLead } from './deleteLead';
 
 interface Conversation {
   id: string;
@@ -156,6 +157,8 @@ export default function LeadDetailPage() {
   const { id } = useParams();
   const { can } = useAuth();
   const canEdit = can('leads', 'edit');
+  const canDelete = can('leads', 'delete');
+  const navigate = useNavigate();
   const [lead, setLead] = useState<LeadDetail | null>(null);
   const [messages, setMessages] = useState<MessageRow[]>([]);
   const [activeConv, setActiveConv] = useState<string | null>(null);
@@ -247,6 +250,10 @@ export default function LeadDetailPage() {
     }
   };
 
+  const remove = async () => {
+    if (await confirmAndDeleteLead(lead)) navigate('/admin/leads', { replace: true });
+  };
+
   const convMessages = messages.filter((m) => !activeConv || m.conversationId === activeConv);
   // Contacto: siempre el WhatsApp (con código de país) si lo hay. Por Messenger/Instagram el id del chat no es un
   // teléfono: se muestra el número que el cliente dio (queda en su cliente) o "Sin WhatsApp".
@@ -302,6 +309,11 @@ export default function LeadDetailPage() {
                 <UserPlus size={16} /> Convertir en cliente
               </button>
             )
+          )}
+          {canDelete && (
+            <button type="button" onClick={remove} className="text-sm px-3 py-1.5 rounded border border-red-300 text-red-700 hover:bg-red-50 flex items-center gap-1">
+              <Trash2 size={16} /> Eliminar lead
+            </button>
           )}
         </div>
       </div>
