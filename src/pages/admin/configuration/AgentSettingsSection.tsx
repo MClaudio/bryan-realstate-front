@@ -313,7 +313,7 @@ export default function AgentSettingsSection({ view }: { view: AgentView }) {
             onChange={(e) => patch({ personaStyle: e.target.value })} />
         </div>
         <div>
-          <label className="block text-xs font-medium text-gray-600 mb-1">WhatsApp de la empresa (Cloud API)</label>
+          <label className="block text-xs font-medium text-gray-600 mb-1">WhatsApp Ventas</label>
           <input className={input} value={settings.companyWaNumber ?? ''} placeholder="+593999999999" disabled={!canEdit} onChange={(e) => patch({ companyWaNumber: e.target.value })} />
         </div>
         <div>

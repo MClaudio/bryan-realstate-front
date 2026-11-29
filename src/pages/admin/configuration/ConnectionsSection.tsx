@@ -51,6 +51,12 @@ const FIELDS: Record<Provider, { key: string; label: string; secret?: boolean; p
     { key: 'pageId', label: 'ID de la página (opcional)', help: 'Si tu usuario no ve la página al conectar, escríbelo aquí (Business Suite → Configuración → Páginas).' },
     { key: 'graphVersion', label: 'Versión de Graph', placeholder: 'v21.0' },
     { key: 'redirectUri', label: 'URL de retorno (opcional)', help: 'Agrégala en Inicio de sesión con Facebook → URI de redirección de OAuth válidos.' },
+    {
+      key: 'webhookVerifyToken',
+      label: 'Token de verificación del webhook (opcional)',
+      secret: true,
+      help: 'El mismo valor que pongas en Meta → Webhooks → "Identificador de verificación". Si lo dejas vacío, se genera uno al registrar los webhooks.',
+    },
   ],
   WHATSAPP: [
     { key: 'phoneNumberId', label: 'Phone Number ID' },
