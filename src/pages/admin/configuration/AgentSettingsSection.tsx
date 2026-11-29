@@ -4,6 +4,7 @@ import api, { humanizeAxiosError } from '../../../services/api';
 import { useAuth } from '../../../context/AuthContext';
 import { alertConfirm, toastError, toastSuccess } from '../../../utils/alerts';
 import { DEFAULT_DM_HINT, dmTemplateError, tiktokReplyError } from '../../../components/social/socialTypes';
+import AgentAuditTable, { type AuditRow } from './AgentAuditTable';
 
 type DayRanges = Record<string, [string, string][]>;
 
@@ -50,13 +51,6 @@ interface Faq {
   isActive: boolean;
 }
 
-interface AuditRow {
-  id: string;
-  validation: 'OK' | 'BLOCKED' | 'CORRECTED';
-  violations: string[];
-  model: string | null;
-  createdAt: string;
-}
 
 const DAYS = ['', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
 const TOPICS: Record<string, string> = {
@@ -658,37 +652,14 @@ export default function AgentSettingsSection({ view }: { view: AgentView }) {
           <ShieldAlert size={20} /> Respuestas bloqueadas o corregidas
         </h3>
         <p className="text-xs text-gray-500 mb-3">
-          Cuando el agente intenta decir algo que no está en la ficha o en la información de la empresa, el validador lo bloquea y envía un mensaje seguro.
+          Antes de enviar cada respuesta, un auditor IA la revisa contra reglas fijas (datos con fuente, citas, alcance, suposiciones…).
+          Si algo no cumple, la corrige con el cambio mínimo o, como último recurso, la bloquea y envía un mensaje seguro.
+          Haz clic en una fila para ver qué escribió el agente, qué se envió y por qué.
         </p>
         {audit.length === 0 ? (
-          <p className="text-sm text-gray-500">Sin respuestas bloqueadas.</p>
+          <p className="text-sm text-gray-500">Sin respuestas bloqueadas ni corregidas.</p>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="text-left text-gray-500 border-b">
-                  <th className="py-2 pr-3">Fecha</th>
-                  <th className="py-2 pr-3">Resultado</th>
-                  <th className="py-2 pr-3">Motivo</th>
-                  <th className="py-2">Modelo</th>
-                </tr>
-              </thead>
-              <tbody>
-                {audit.slice(0, 30).map((a) => (
-                  <tr key={a.id} className="border-b last:border-0">
-                    <td className="py-2 pr-3 whitespace-nowrap">{new Date(a.createdAt).toLocaleString('es-EC')}</td>
-                    <td className="py-2 pr-3">
-                      <span className={`text-xs px-2 py-0.5 rounded-full ${a.validation === 'BLOCKED' ? 'bg-red-100 text-red-700' : 'bg-yellow-100 text-yellow-700'}`}>
-                        {a.validation === 'BLOCKED' ? 'Bloqueada' : 'Corregida'}
-                      </span>
-                    </td>
-                    <td className="py-2 pr-3 text-gray-600">{a.violations.join(', ')}</td>
-                    <td className="py-2 text-gray-500">{a.model ?? '—'}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <AgentAuditTable rows={audit} />
         )}
       </div>
     </div>

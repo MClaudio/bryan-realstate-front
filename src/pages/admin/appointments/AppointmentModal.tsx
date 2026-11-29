@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { BellRing, CalendarClock, CloudOff, ExternalLink, MapPin, Search, User, X } from 'lucide-react';
+import { BellRing, CalendarClock, CloudOff, ExternalLink, MapPin, Search, Trash2, User, X } from 'lucide-react';
 import api, { humanizeAxiosError } from '../../../services/api';
 import { alertConfirm, alertError, toastError, toastSuccess } from '../../../utils/alerts';
 import {
@@ -30,6 +30,8 @@ interface Props {
   mode: { kind: 'view'; id: string } | { kind: 'create'; start?: Date };
   advisors: Advisor[];
   canEdit: boolean;
+  /** Permiso Citas → eliminar: muestra el botón para borrar la cita. */
+  canDelete: boolean;
   onClose: () => void;
   onSaved: () => void;
 }
@@ -55,7 +57,7 @@ const withClashConfirm = async <T,>(send: (force: boolean) => Promise<T>): Promi
 };
 
 /** Modal de cita: vista previa, agente asignado, estado, notas y reprogramación; o formulario de nueva cita. */
-export default function AppointmentModal({ mode, advisors, canEdit, onClose, onSaved }: Props) {
+export default function AppointmentModal({ mode, advisors, canEdit, canDelete, onClose, onSaved }: Props) {
   const creating = mode.kind === 'create';
   const [appt, setAppt] = useState<Appointment | null>(null);
   const [loading, setLoading] = useState(!creating);
@@ -173,6 +175,26 @@ export default function AppointmentModal({ mode, advisors, canEdit, onClose, onS
         else if (result.data?.warning) alertError('Atención', result.data.warning);
         else toastSuccess('Cita actualizada');
       }
+      onSaved();
+    } catch (error) {
+      showError(error);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const remove = async () => {
+    if (!appt) return;
+    const { isConfirmed } = await alertConfirm(
+      '¿Eliminar la cita?',
+      `Se borra de la plataforma${appt.googleEventId && appt.status !== 'CANCELADA' ? ' y de Google Calendar' : ''}. No se puede deshacer. Si solo no se hará, mejor cámbiala a "Cancelada".`,
+    );
+    if (!isConfirmed) return;
+    setSaving(true);
+    try {
+      const { data } = await api.delete<{ ok: boolean; calendarWarning: string | null }>(`/appointments/${appt.id}`);
+      if (data?.calendarWarning) alertError('Atención', data.calendarWarning);
+      else toastSuccess('Cita eliminada');
       onSaved();
     } catch (error) {
       showError(error);
@@ -369,7 +391,17 @@ export default function AppointmentModal({ mode, advisors, canEdit, onClose, onS
               </div>
             </section>
 
-            <div className="flex justify-end gap-2 pt-1">
+            <div className="flex items-center justify-end gap-2 pt-1">
+              {!creating && appt && canDelete && (
+                <button
+                  type="button"
+                  onClick={remove}
+                  disabled={saving}
+                  className="mr-auto px-4 py-2 rounded-lg border border-red-300 text-red-600 text-sm hover:bg-red-50 disabled:opacity-50 flex items-center gap-1.5"
+                >
+                  <Trash2 size={15} /> Eliminar
+                </button>
+              )}
               <button type="button" onClick={onClose} className="px-4 py-2 rounded-lg border border-gray-300 text-sm hover:bg-gray-50">
                 {canEdit ? 'Cancelar' : 'Cerrar'}
               </button>

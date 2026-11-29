@@ -85,6 +85,22 @@ const OPEN_GROUPS_STORAGE_KEY = 'sidebar:openGroups';
 const isPathActive = (pathname: string, path: string) =>
   pathname === path || pathname.startsWith(`${path}/`);
 
+// Un segmento de URL que es un identificador (UUID, número o hash largo) no
+// debe mostrarse como título: en /admin/leads/<id> el título es "leads".
+const isIdSegment = (segment: string) =>
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(segment) ||
+  /^\d+$/.test(segment) ||
+  /^[0-9a-f]{16,}$/i.test(segment);
+
+const headerTitleFromPath = (pathname: string) => {
+  const segment = pathname
+    .split('/')
+    .filter(Boolean)
+    .filter((s) => !isIdSegment(s))
+    .pop();
+  return segment?.replace(/-/g, ' ') || 'Dashboard';
+};
+
 interface AppConfig {
   businessName: string | null;
   logo?: { id: string; path: string } | null;
@@ -549,7 +565,7 @@ export const AdminLayout = () => {
               </button>
             )}
             <h1 className="text-xl font-semibold text-gray-800 capitalize">
-              {location.pathname.split('/').filter(Boolean).pop()?.replace('-', ' ') || 'Dashboard'}
+              {headerTitleFromPath(location.pathname)}
             </h1>
           </div>
           <div className="flex items-center gap-4">

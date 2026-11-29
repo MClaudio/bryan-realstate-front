@@ -139,6 +139,7 @@ const describeEvent = (e: LeadDetail['events'][number]): string => {
   if (e.type === 'traspaso') return String(d.motivo ?? '');
   if (e.type === 'comentario') return `"${String(d.comentario ?? '').slice(0, 80)}"`;
   if (e.type === 'dato_capturado') return `Campos: ${(d.campos as string[] | undefined)?.join(', ') ?? ''}`;
+  if (e.type === 'cita' && d.eliminada) return `Eliminada${d.startsAt ? ` (era el ${formatDateTime(String(d.startsAt))})` : ''}`;
   if (e.type === 'cita' && d.startsAt) return formatDateTime(String(d.startsAt));
   if (e.type === 'cita' && d.estado) return `Estado: ${d.estado}${d.por === 'cliente' ? ' (por el cliente)' : ''}`;
   if (e.type === 'cita' && d.pide === 'reprogramar') return 'El cliente pide reprogramar';
