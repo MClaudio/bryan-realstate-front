@@ -40,6 +40,8 @@ import Swal from 'sweetalert2';
 import appVersion from '../../version.json';
 import { io, type Socket } from 'socket.io-client';
 import { OpenAiCreditBadge } from './OpenAiCreditBadge';
+import { PushBanner, PushToggle } from '../notifications/PushControls';
+import { disablePush, syncPushOnLogin } from '../../services/push';
 
 const MENU_ICONS: Record<string, LucideIcon> = {
   LayoutDashboard,
@@ -230,6 +232,11 @@ export const AdminLayout = () => {
     fetchUnreadNotifications();
   }, [token, canNotifications]);
 
+  // Notificaciones del navegador: si este dispositivo ya dio permiso, queda suscrito al usuario que entró.
+  useEffect(() => {
+    if (token && canNotifications) void syncPushOnLogin();
+  }, [token, canNotifications]);
+
   useEffect(() => {
     const checkMobile = () => {
       const mobile = window.innerWidth < 768;
@@ -266,7 +273,9 @@ export const AdminLayout = () => {
 
   // Cerrar menú al cambiar de ruta - handled by click-outside listener
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    // Este dispositivo deja de recibir avisos del usuario que sale (antes de borrar la sesión).
+    await Promise.race([disablePush(), new Promise((resolve) => setTimeout(resolve, 2000))]);
     logout();
     navigate('/admin/login');
   };
@@ -636,6 +645,7 @@ export const AdminLayout = () => {
 
         {/* Page Content */}
         <main className="flex-1 overflow-auto p-6">
+          {canNotifications && <PushBanner />}
           <Outlet />
         </main>
       </div>
@@ -660,7 +670,8 @@ export const AdminLayout = () => {
             </button>
           </div>
 
-          <div className="p-4 border-b border-gray-100">
+          <div className="p-4 border-b border-gray-100 space-y-3">
+            <PushToggle />
             <button
               onClick={() => {
                 setNotificationsOpen(false);
@@ -672,7 +683,7 @@ export const AdminLayout = () => {
             </button>
           </div>
 
-          <div className="h-[calc(100%-8.5rem)] overflow-y-auto p-4 space-y-3">
+          <div className="h-[calc(100%-12.5rem)] overflow-y-auto p-4 space-y-3">
             {loadingUnread ? (
               <p className="text-sm text-gray-500">Cargando notificaciones...</p>
             ) : unreadNotifications.length === 0 ? (

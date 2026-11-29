@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { MessageCircle, QrCode, Save } from 'lucide-react';
+import { MessageCircle, QrCode, Save, Unlink } from 'lucide-react';
+import Swal from 'sweetalert2';
 import api, { humanizeAxiosError } from '../../../services/api';
 import { useAuth } from '../../../context/AuthContext';
 import { toastError, toastSuccess } from '../../../utils/alerts';
@@ -41,7 +42,14 @@ const CONNECTION_BADGE: Record<EvolutionState, { label: string; classes: string 
   unknown: { label: 'Sin respuesta de Evolution', classes: 'bg-gray-100 text-gray-600' },
 };
 
-const BOT_MODE_LABEL: Record<BotMode, string> = {
+/** Qué deja de funcionar al desvincular cada línea (se muestra en la confirmación). */
+const UNLINK_IMPACT: Record<WhatsappLine['code'], string> = {
+  ADMIN: 'Polo dejará de responder y no saldrán los avisos al equipo por esta línea.',
+  EMPRESA: 'Esta línea dejará de enviar y recibir mensajes.',
+  ASESOR: 'Dejarán de capturarse los mensajes de este número y el agente IA no responderá por él.',
+};
+
+const BOT_MODE_LABEL:Record<BotMode, string> = {
   ON: 'Responde siempre',
   AFTER_HOURS: 'Solo fuera de horario',
   OFF: 'Apagado (solo captura)',
@@ -58,6 +66,7 @@ export default function WhatsappLinesSection() {
   const [evolutionConfigured, setEvolutionConfigured] = useState(false);
   const [connStates, setConnStates] = useState<Record<string, EvolutionState>>({});
   const [qrLine, setQrLine] = useState<WhatsappLine | null>(null);
+  const [unlinkingId, setUnlinkingId] = useState<string | null>(null);
 
   const loadConnections = useCallback(async () => {
     try {
@@ -95,6 +104,34 @@ export default function WhatsappLinesSection() {
       cancelled = true;
     };
   }, [loadConnections]);
+
+  const disconnect = async (line: WhatsappLine) => {
+    const { isConfirmed } = await Swal.fire({
+      icon: 'warning',
+      titleText: `¿Desvincular el WhatsApp de ${line.displayName}?`,
+      text:
+        `${UNLINK_IMPACT[line.code]} La instancia y su configuración se conservan en Evolution; ` +
+        'para volver a usarla hay que generar un QR nuevo y escanearlo.',
+      showCancelButton: true,
+      confirmButtonText: 'Desvincular',
+      cancelButtonText: 'Cancelar',
+      confirmButtonColor: '#dc2626',
+      focusCancel: true,
+    });
+    if (!isConfirmed) return;
+    setUnlinkingId(line.id);
+    try {
+      const { data } = await api.post<{ state: EvolutionState }>(`/whatsapp-lines/${line.id}/disconnect`);
+      setConnStates((prev) => ({ ...prev, [line.id]: data.state }));
+      toastSuccess(`WhatsApp de ${line.displayName} desvinculado`);
+    } catch (error) {
+      const { title, message } = humanizeAxiosError(error);
+      toastError(message ? `${title}: ${message}` : title);
+      void loadConnections();
+    } finally {
+      setUnlinkingId(null);
+    }
+  };
 
   const patchLocal = (id: string, changes: Partial<WhatsappLine>) =>
     setLines((prev) => prev.map((l) => (l.id === id ? { ...l, ...changes } : l)));
@@ -168,6 +205,21 @@ export default function WhatsappLinesSection() {
                   Conectar / Generar QR
                 </button>
               )}
+              {line.provider === 'EVOLUTION' &&
+                line.evolutionInstance &&
+                canEdit &&
+                evolutionConfigured &&
+                (connStates[line.id] === 'open' || connStates[line.id] === 'connecting') && (
+                  <button
+                    type="button"
+                    onClick={() => void disconnect(line)}
+                    disabled={unlinkingId === line.id}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm text-red-600 border border-red-300 hover:bg-red-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    <Unlink size={16} />
+                    {unlinkingId === line.id ? 'Desvinculando…' : 'Desvincular'}
+                  </button>
+                )}
               <label className="flex items-center gap-2 text-sm text-gray-700">
                 <input
                   type="checkbox"
