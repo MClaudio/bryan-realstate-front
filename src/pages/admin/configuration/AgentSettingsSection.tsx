@@ -344,7 +344,7 @@ export default function AgentSettingsSection({ view }: { view: AgentView }) {
         <div className="space-y-3">
           <div>
             <label className="block text-xs font-medium text-gray-600 mb-1">
-              Mensaje privado (Facebook e Instagram) — variables: {'{nombre} {codigo} {tipo} {canton} {area} {precio} {servicios} {link_whatsapp}'}
+              Mensaje privado (Facebook e Instagram) — variables: {'{nombre} {tipo} {sector} {canton} {area} {precio} {servicios} {link_whatsapp}'}
             </label>
             <textarea className={input} rows={3} maxLength={1000} disabled={!canEdit} value={settings.defaultDmTemplate ?? ''}
               placeholder={DEFAULT_DM_HINT}

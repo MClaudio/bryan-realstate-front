@@ -55,8 +55,8 @@ export const SOURCE_LABEL: Record<PostSourceType, string> = {
 /** Variables permitidas en el DM (solo texto: sin fotos, Maps ni enlaces, salvo {link_whatsapp}). */
 export const DM_VARIABLES: { key: string; label: string }[] = [
   { key: 'nombre', label: 'Nombre' },
-  { key: 'codigo', label: 'Código' },
   { key: 'tipo', label: 'Tipo' },
+  { key: 'sector', label: 'Sector' },
   { key: 'canton', label: 'Cantón' },
   { key: 'area', label: 'Área' },
   { key: 'precio', label: 'Precio' },
