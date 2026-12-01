@@ -1,15 +1,25 @@
-name: Build and Push Frontend (test branch)
+name: Build and Deploy Frontend (test)
 
 on:
   push:
     branches:
       - test
+  workflow_dispatch:
+
+# Un solo despliegue de test a la vez; si llega un push nuevo, cancela el anterior.
+concurrency:
+  group: deploy-frontend-test
+  cancel-in-progress: true
 
 env:
   REGISTRY: ghcr.io
+  TEST_URL: https://bryan-test.ecuadev.com
+  # Servicio del backend de test en la red interna de EasyPanel.
+  # Se puede cambiar con la variable de repo BACKEND_HOST_TEST.
+  BACKEND_HOST: ${{ vars.BACKEND_HOST_TEST || 'bryan-backend-test' }}
 
 jobs:
-  build-and-push:
+  build-and-deploy:
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -32,27 +42,32 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      # VITE_API_URL_TEST normalmente va VACÍO: así el bundle usa rutas relativas
+      # (/api, /uploads, /public/files) y el nginx de la imagen las manda al
+      # backend de test (BACKEND_HOST). Nunca se usa el VITE_API_URL de producción.
       - name: Build and push image
         uses: docker/build-push-action@v6
         with:
           context: .
           push: true
           build-args: |
-            VITE_API_URL=${{ secrets.VITE_API_URL }}
-            VITE_APP_NAME=${{ secrets.VITE_APP_NAME }}
+            VITE_API_URL=${{ secrets.VITE_API_URL_TEST }}
+            VITE_APP_NAME=${{ secrets.VITE_APP_NAME_TEST || secrets.VITE_APP_NAME }}
+            BACKEND_HOST=${{ env.BACKEND_HOST }}
+            BUILD_SHA=${{ github.sha }}
           tags: |
             ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:test
             ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:test-${{ github.sha }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-from: type=gha,scope=frontend-test
+          cache-to: type=gha,mode=max,scope=frontend-test
 
-      - name: Trigger EasyPanel test deployment (optional)
+      - name: Trigger EasyPanel test deployment
         env:
           TEST_WEBHOOK: ${{ secrets.EASYPANEL_DEPLOY_FRONTEND_TEST_WEBHOOK }}
         run: |
           if [ -z "$TEST_WEBHOOK" ]; then
-            echo "EASYPANEL_DEPLOY_FRONTEND_TEST_WEBHOOK no está configurado, se omite este paso."
-            exit 0
+            echo "::error::Falta el secret EASYPANEL_DEPLOY_FRONTEND_TEST_WEBHOOK (webhook del servicio bryan-frontend-test). La imagen :test sí se publicó."
+            exit 1
           fi
           echo "Triggering EasyPanel TEST frontend deployment (pull image only, no build)..."
           response=$(curl -s -w "%{http_code}" -X POST "$TEST_WEBHOOK")
@@ -65,14 +80,29 @@ jobs:
             exit 1
           fi
 
+      # Espera a que bryan-test.ecuadev.com sirva ESTE commit (build-info.txt lleva el SHA).
+      # Solo avisa si no lo ve: el pull de EasyPanel puede tardar más que el runner.
+      - name: Verify deployment
+        run: |
+          for i in $(seq 1 30); do
+            body=$(curl -fsS "$TEST_URL/build-info.txt?t=$(date +%s)" 2>/dev/null || true)
+            if echo "$body" | grep -q "sha=${{ github.sha }}"; then
+              echo "Desplegado en $TEST_URL: $body"
+              exit 0
+            fi
+            echo "Intento $i/30: aún no responde el commit nuevo..."
+            sleep 10
+          done
+          echo "::warning::$TEST_URL no mostró el commit ${{ github.sha }} en 5 minutos. Revisa los logs del servicio en EasyPanel."
+
       - name: Deployment summary
         run: |
           echo "Test image built and pushed:"
           echo "  ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:test"
           echo "  ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:test-${{ github.sha }}"
+          echo "URL:     ${{ env.TEST_URL }}"
+          echo "Backend: http://${{ env.BACKEND_HOST }}:3000 (red interna)"
           echo "Branch:  ${{ github.ref_name }}"
           echo "Commit:  ${{ github.sha }}"
           echo "Author:  ${{ github.actor }}"
           echo "Time:    $(date -u +'%Y-%m-%d %H:%M:%S UTC')"
-          echo ""
-          echo "Este workflow NO toca el servicio de producción (main)."
