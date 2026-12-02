@@ -64,8 +64,8 @@ const FIELDS: Record<Provider, { key: string; label: string; secret?: boolean; p
     { key: 'graphVersion', label: 'Versión de Graph', placeholder: 'v21.0' },
   ],
   TIKTOK: [
-    { key: 'clientKey', label: 'Client Key' },
-    { key: 'clientSecret', label: 'Client Secret', secret: true },
+    { key: 'clientKey', label: 'App ID (Client Key)', help: 'TikTok API for Business → My Apps → tu app → App ID.' },
+    { key: 'clientSecret', label: 'App Secret (Client Secret)', secret: true, help: 'En la misma pantalla de la app, "Secret".' },
     { key: 'scopes', label: 'Permisos (opcional)', placeholder: 'user.info.basic,video.list,comment.list,comment.list.manage' },
     { key: 'redirectUri', label: 'URL de retorno (opcional)', help: 'Debe estar registrada en la app de TikTok.' },
   ],
