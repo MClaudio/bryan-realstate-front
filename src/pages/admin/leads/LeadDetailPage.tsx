@@ -84,6 +84,7 @@ const IDENTITY_KIND_LABEL: Record<string, string> = {
   INSTAGRAM_IGSID: 'Instagram',
   FACEBOOK_USER: 'Facebook',
   TIKTOK_USER: 'TikTok',
+  WEB_VISITOR: 'Chat de la web',
 };
 
 const EVENT_LABEL: Record<string, string> = {

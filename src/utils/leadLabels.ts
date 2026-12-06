@@ -19,7 +19,8 @@ export type LeadChannel =
   | 'TIKTOK_COMMENT'
   | 'TIKTOK_DM'
   | 'ALERTA'
-  | 'MANUAL';
+  | 'MANUAL'
+  | 'WEB_CHAT';
 
 export const STAGES: LeadStage[] = [
   'NUEVO',
@@ -66,6 +67,7 @@ export const CHANNEL_LABEL: Record<LeadChannel, string> = {
   TIKTOK_DM: 'TikTok DM',
   ALERTA: 'Aviso de propiedad',
   MANUAL: 'Manual',
+  WEB_CHAT: 'Chat de la web',
 };
 
 export const CHANNEL_BADGE: Record<LeadChannel, string> = {
@@ -80,6 +82,7 @@ export const CHANNEL_BADGE: Record<LeadChannel, string> = {
   TIKTOK_DM: 'bg-gray-700 text-white',
   ALERTA: 'bg-yellow-100 text-yellow-800',
   MANUAL: 'bg-gray-100 text-gray-700',
+  WEB_CHAT: 'bg-indigo-100 text-indigo-800',
 };
 
 /** "hace 5 min", "hace 3 h", "hace 2 d" */
