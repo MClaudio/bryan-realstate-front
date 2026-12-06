@@ -24,6 +24,7 @@ interface AgentSettings {
   useTuDefault: boolean;
   maxEmojisPerMessage: number;
   guideMessages: Record<string, string> | null;
+  styleExamples: string[];
   privacyNoticeUrl: string | null;
   chatwootBaseUrl: string | null;
   chatwootAccountId: number | null;
@@ -62,11 +63,22 @@ const TOPICS: Record<string, string> = {
   visitas: 'Visitas',
   otros: 'Otros',
 };
-const GUIDES: Record<string, string> = {
-  no_data: 'Cuando no tiene un dato confirmado',
-  out_of_scope: 'Cuando preguntan algo fuera de su alcance',
-  not_found: 'Cuando no hay una propiedad así',
-  handoff: 'Al pasar con un asesor',
+/** Mensajes de ejemplo: uno por párrafo, separados por una línea en blanco. */
+const splitExamples = (text: string) => text.split(/\n\s*\n/).map((m) => m.replace(/\s+/g, ' ').trim()).filter(Boolean);
+const EXAMPLE_PROBLEMS: [RegExp, string][] = [
+  [/[^\s@]+@[^\s@]+\.[a-z]{2,}/i, 'un correo'],
+  [/(https?:\/\/|www\.|wa\.me|\b[a-z0-9-]+\.(com|ec|net|org|app|ly|gl|me)\b)/i, 'un enlace'],
+  [/(\+?\d[\d\s().-]{7,}\d)/, 'un número de teléfono'],
+  [/\b(COD-\d+|(FB|IG|TK|WA)-[A-Z0-9]{4,})\b/i, 'un código interno'],
+];
+const exampleError = (messages: string[]): string | null => {
+  if (messages.length > 30) return 'Máximo 30 mensajes de ejemplo.';
+  for (const m of messages) {
+    if (m.length > 400) return `Cada mensaje puede tener hasta 400 caracteres ("${m.slice(0, 40)}…").`;
+    const found = EXAMPLE_PROBLEMS.find(([re]) => re.test(m));
+    if (found) return `Quita ${found[1]} de este mensaje: "${m.slice(0, 50)}${m.length > 50 ? '…' : ''}"`;
+  }
+  return null;
 };
 const DEFAULT_HOURS: DayRanges = {
   '1': [['09:00', '17:00']], '2': [['09:00', '17:00']], '3': [['09:00', '17:00']],
@@ -147,6 +159,7 @@ export default function AgentSettingsSection({ view }: { view: AgentView }) {
   const [faq, setFaq] = useState<Faq[]>([]);
   const [audit, setAudit] = useState<AuditRow[]>([]);
   const [saving, setSaving] = useState(false);
+  const [examplesText, setExamplesText] = useState('');
   const [draft, setDraft] = useState({ topic: 'oficina', question: '', answer: '' });
 
   useEffect(() => {
@@ -162,6 +175,7 @@ export default function AgentSettingsSection({ view }: { view: AgentView }) {
           ...data.settings,
           nonWorkingDays: (data.settings.nonWorkingDays ?? []).map((d: string) => d.slice(0, 10)),
         });
+        setExamplesText((data.settings.styleExamples ?? []).join('\n\n'));
         setFaq(data.faq ?? []);
         setAudit(auditRes.data ?? []);
       } catch {
@@ -181,7 +195,14 @@ export default function AgentSettingsSection({ view }: { view: AgentView }) {
   const sendHours = settings.alertsSendHours ?? DEFAULT_SEND_HOURS;
   const patch = (changes: Partial<AgentSettings>) => setSettings((s) => (s ? { ...s, ...changes } : s));
 
+  const examples = splitExamples(examplesText);
+  const examplesProblem = exampleError(examples);
+
   const save = async () => {
+    if (examplesProblem) {
+      showError(new Error(examplesProblem));
+      return;
+    }
     setSaving(true);
     try {
       const { data } = await api.patch('/agent-settings', {
@@ -198,7 +219,8 @@ export default function AgentSettingsSection({ view }: { view: AgentView }) {
         personaStyle: settings.personaStyle || null,
         useTuDefault: settings.useTuDefault,
         maxEmojisPerMessage: Number(settings.maxEmojisPerMessage),
-        guideMessages: settings.guideMessages ?? {},
+        guideMessages: { no_data: settings.guideMessages?.no_data?.trim() ?? '' },
+        styleExamples: examples,
         privacyNoticeUrl: settings.privacyNoticeUrl || null,
         chatwootBaseUrl: settings.chatwootBaseUrl?.trim() || null,
         chatwootAccountId: settings.chatwootAccountId ? Number(settings.chatwootAccountId) : null,
@@ -218,6 +240,7 @@ export default function AgentSettingsSection({ view }: { view: AgentView }) {
         followupTemplateName: settings.followupTemplateName?.trim() || null,
       });
       setSettings({ ...data, nonWorkingDays: (data.nonWorkingDays ?? []).map((d: string) => d.slice(0, 10)) });
+      setExamplesText((data.styleExamples ?? []).join('\n\n'));
       toastSuccess('Configuración del agente guardada');
     } catch (error) {
       showError(error);
@@ -260,7 +283,7 @@ export default function AgentSettingsSection({ view }: { view: AgentView }) {
 
   return (
     <div>
-      {/* ── Tab: Agente IA (general, personalidad y mensajes guía) ── */}
+      {/* ── Tab: Agente IA (general, personalidad, ejemplos y mensaje de respaldo) ── */}
       <div className={view === 'agent' ? 'space-y-8' : 'hidden'}>
       <div>
         <h3 className="text-lg font-semibold text-gray-800 mb-1 pb-2 border-b flex items-center gap-2">
@@ -365,19 +388,33 @@ export default function AgentSettingsSection({ view }: { view: AgentView }) {
         </div>
       </div>
 
-      {/* Mensajes guía */}
+      {/* Mensajes de ejemplo (estilo) */}
       <div>
-        <h4 className="font-semibold text-gray-800 mb-2">Mensajes guía</h4>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          {Object.entries(GUIDES).map(([key, label]) => (
-            <div key={key}>
-              <label className="block text-xs font-medium text-gray-600 mb-1">{label}</label>
-              <textarea className={input} rows={2} maxLength={400} disabled={!canEdit}
-                value={settings.guideMessages?.[key] ?? ''}
-                onChange={(e) => patch({ guideMessages: { ...(settings.guideMessages ?? {}), [key]: e.target.value } })} />
-            </div>
-          ))}
-        </div>
+        <h4 className="font-semibold text-gray-800 mb-1">Mensajes de ejemplo del equipo</h4>
+        <p className="text-xs text-gray-500 mb-2">
+          Mensajes reales que el equipo envía a los clientes. El agente imita su tono y su forma de escribir, pero nunca
+          toma datos de aquí ni se presenta con otro nombre. Escribe <strong>un mensaje por párrafo, separados por una
+          línea en blanco</strong>. Sin teléfonos, correos, enlaces ni códigos; cambia nombres y cifras por algo genérico.
+        </p>
+        <textarea className={input} rows={8} disabled={!canEdit} value={examplesText}
+          placeholder={''}
+          onChange={(e) => setExamplesText(e.target.value)} />
+        <p className={`text-xs mt-1 ${examplesProblem ? 'text-red-600' : 'text-gray-500'}`}>
+          {examplesProblem ?? `${examples.length} de 30 mensajes`}
+        </p>
+      </div>
+
+      {/* Mensaje de respaldo (el único mensaje guía que se usa) */}
+      <div>
+        <h4 className="font-semibold text-gray-800 mb-1">Mensaje cuando no se puede responder con seguridad</h4>
+        <p className="text-xs text-gray-500 mb-2">
+          Se envía en lugar de la respuesta de la IA cuando la revisión la bloquea o la IA no responde. Debe decir que un
+          asesor le escribe. Vacío = el mensaje de siempre.
+        </p>
+        <textarea className={input} rows={2} maxLength={400} disabled={!canEdit}
+          value={settings.guideMessages?.no_data ?? ''}
+          placeholder="Déjame confirmarlo con un asesor para no darte un dato incorrecto 🙌 En un momento te escribe."
+          onChange={(e) => patch({ guideMessages: { no_data: e.target.value } })} />
       </div>
       </div>
 
