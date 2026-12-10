@@ -31,6 +31,7 @@ import {
   BarChart3,
   Handshake,
   ChevronRight,
+  Download,
   type LucideIcon,
 } from 'lucide-react';
 import { useState, useEffect, useRef, useMemo } from 'react';
@@ -42,6 +43,7 @@ import { io, type Socket } from 'socket.io-client';
 import { OpenAiCreditBadge } from './OpenAiCreditBadge';
 import { PushBanner, PushToggle } from '../notifications/PushControls';
 import { disablePush, syncPushOnLogin } from '../../services/push';
+import { usePwaInstall } from '../../hooks/usePwaInstall';
 
 const MENU_ICONS: Record<string, LucideIcon> = {
   LayoutDashboard,
@@ -124,6 +126,7 @@ export const AdminLayout = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const { canInstall, install } = usePwaInstall();
   const userMenuRef = useRef<HTMLDivElement>(null);
   const [appConfig, setAppConfig] = useState<AppConfig | null>(null);
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
@@ -528,6 +531,18 @@ export const AdminLayout = () => {
                   <UserCircle className="w-4 h-4 shrink-0" />
                   <span>Mi Perfil</span>
                 </Link>
+                {canInstall && (
+                  <button
+                    onClick={() => {
+                      setUserMenuOpen(false);
+                      void install();
+                    }}
+                    className="flex items-center gap-3 w-full px-4 py-2 text-gray-700 hover:bg-gray-50 transition-colors"
+                  >
+                    <Download className="w-4 h-4 shrink-0" />
+                    <span>Instalar app</span>
+                  </button>
+                )}
                 <div className="border-t border-gray-100 my-1" />
                 <button
                   onClick={handleLogout}

@@ -1,12 +1,45 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
+import { VitePWA } from 'vite-plugin-pwa'
 
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
+    // PWA: genera manifest.webmanifest y compila src/sw.ts como /sw.js.
+    VitePWA({
+      strategies: 'injectManifest',
+      srcDir: 'src',
+      filename: 'sw.ts',
+      registerType: 'autoUpdate',
+      injectRegister: false, // se registra en src/main.tsx
+      // También en `npm run dev`, para poder instalar y probar la PWA en local.
+      devOptions: { enabled: true, type: 'module', navigateFallback: 'index.html' },
+      injectManifest: {
+        globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'],
+        maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
+      },
+      manifest: {
+        id: '/',
+        name: 'Bryan Realstate',
+        short_name: 'Bryan RS',
+        description: 'Plataforma de gestión inmobiliaria',
+        lang: 'es',
+        start_url: '/admin/dashboard',
+        scope: '/',
+        display: 'standalone',
+        theme_color: '#2563eb',
+        background_color: '#ffffff',
+        icons: [
+          { src: 'pwa-64x64.png', sizes: '64x64', type: 'image/png' },
+          { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' },
+          { src: 'pwa-512x512.png', sizes: '512x512', type: 'image/png' },
+          { src: 'maskable-icon-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+        ],
+      },
+    }),
   ],
   server: {
     port: 5173,
