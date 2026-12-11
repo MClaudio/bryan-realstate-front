@@ -5,6 +5,7 @@ import api, { humanizeAxiosError } from '../../../services/api';
 import { useAuth } from '../../../context/AuthContext';
 import { toastError, toastSuccess } from '../../../utils/alerts';
 import { formatDateTime, timeAgo } from '../../../utils/leadLabels';
+import OpenAiBalanceCard from './OpenAiBalanceCard';
 
 interface SourceStatus {
   source: 'META' | 'INSTAGRAM' | 'WHATSAPP' | 'TIKTOK' | 'GOOGLE' | 'CHATWOOT' | 'EVOLUTION' | 'N8N';
@@ -89,6 +90,8 @@ export default function IntegrationsSection() {
         Aquí se ve el estado de cada fuente. Las claves y tokens de Google, Meta, TikTok y WhatsApp se gestionan en{' '}
         <Link to="/admin/configuracion?tab=connections" className="text-blue-600 hover:underline">Configuración → Conexiones</Link>; los de Chatwoot y Evolution siguen en n8n.
       </p>
+
+      <OpenAiBalanceCard />
 
       {loading && <p className="text-sm text-gray-500">Cargando…</p>}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">

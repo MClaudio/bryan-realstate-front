@@ -52,7 +52,10 @@ export default function LeadsPage() {
   const { can } = useAuth();
   const canEdit = can('leads', 'edit');
   const canDelete = can('leads', 'delete');
-  const [view, setView] = useState<'board' | 'table'>(() => (localStorage.getItem('leads.view') as 'board' | 'table') || 'board');
+  // En móvil la vista por defecto es la lista; cada tamaño de pantalla recuerda su propia elección.
+  const [isMobile] = useState(() => window.matchMedia('(max-width: 767px)').matches);
+  const viewKey = isMobile ? 'leads.view.mobile' : 'leads.view';
+  const [view, setView] = useState<'board' | 'table'>(() => (localStorage.getItem(viewKey) as 'board' | 'table') || (isMobile ? 'table' : 'board'));
   const [items, setItems] = useState<LeadListItem[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -101,7 +104,7 @@ export default function LeadsPage() {
     return () => window.removeEventListener('app:notification', onNotification);
   }, [load]);
 
-  useEffect(() => localStorage.setItem('leads.view', view), [view]);
+  useEffect(() => localStorage.setItem(viewKey, view), [viewKey, view]);
 
   const moveTo = async (lead: LeadListItem, stage: LeadStage) => {
     if (lead.stage === stage) return;
