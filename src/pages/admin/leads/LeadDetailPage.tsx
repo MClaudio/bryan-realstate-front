@@ -346,7 +346,7 @@ export default function LeadDetailPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
         {/* Columna izquierda: datos */}
         <div className="space-y-4">
           <section className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 text-sm space-y-2">
@@ -428,13 +428,13 @@ export default function LeadDetailPage() {
             </div>
             {lead.appointments.length === 0 ? <p className="text-gray-500">Sin citas.</p> : lead.appointments.map((a) => {
               const row = (
-                <>
+                <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
                   <span>{formatDateTime(a.startsAt)}</span>
-                  <span className="text-gray-500"> · {a.property?.code ?? 'propiedad por confirmar'}</span>
-                  <span className={`ml-2 text-[11px] px-1.5 py-0.5 rounded ${STATUS_BADGE[a.status] ?? 'bg-gray-100 text-gray-700'}`}>
+                  <span className="text-gray-500">· {a.property?.code ?? 'propiedad por confirmar'}</span>
+                  <span className={`text-[11px] px-1.5 py-0.5 rounded ${STATUS_BADGE[a.status] ?? 'bg-gray-100 text-gray-700'}`}>
                     {STATUS_LABEL[a.status] ?? a.status}
                   </span>
-                </>
+                </span>
               );
               return canSeeAppointments ? (
                 <button key={a.id} type="button" onClick={() => setApptModal({ kind: 'view', id: a.id })}
@@ -449,7 +449,7 @@ export default function LeadDetailPage() {
         </div>
 
         {/* Columna central: transcripción */}
-        <section className="bg-white rounded-xl shadow-sm border border-gray-200 flex flex-col min-h-[480px] lg:col-span-1">
+        <section className="bg-white rounded-xl shadow-sm border border-gray-200 flex flex-col overflow-hidden h-[70vh] min-h-105 lg:h-[calc(100vh-9rem)] lg:sticky lg:top-4 lg:col-span-1">
           <div className="p-3 border-b flex flex-wrap gap-2 items-center">
             <MessageSquare size={16} className="text-gray-500" />
             {lead.conversations.length === 0 && <span className="text-sm text-gray-500">Sin conversaciones (solo comentario).</span>}
@@ -466,11 +466,11 @@ export default function LeadDetailPage() {
               </a>
             )}
           </div>
-          <div className="p-3 space-y-2 overflow-y-auto flex-1 max-h-[70vh] bg-gray-50">
+          <div className="p-3 space-y-2 overflow-y-auto flex-1 min-h-0 bg-gray-50">
             {convMessages.length === 0 && <p className="text-sm text-gray-500 text-center py-6">Sin mensajes.</p>}
             {convMessages.map((m) => (
               <div key={m.id} className={`flex ${m.direction === 'IN' ? 'justify-start' : 'justify-end'}`}>
-                <div className={`max-w-[85%] rounded-lg px-3 py-2 text-sm shadow-sm ${m.direction === 'IN' ? 'bg-white border border-gray-200' : m.senderType === 'BOT' ? 'bg-indigo-50 border border-indigo-100' : 'bg-green-50 border border-green-100'}`}>
+                <div className={`max-w-[85%] wrap-break-word rounded-lg px-3 py-2 text-sm shadow-sm ${m.direction === 'IN' ? 'bg-white border border-gray-200' : m.senderType === 'BOT' ? 'bg-indigo-50 border border-indigo-100' : 'bg-green-50 border border-green-100'}`}>
                   <p className="text-[11px] text-gray-400 mb-0.5">{SENDER_LABEL[m.senderType]} · {formatDateTime(m.sentAt)}</p>
                   <p className="whitespace-pre-line text-gray-800">{m.content ?? ''}</p>
                   {m.attachments?.some((a) => a.transcription) && (
@@ -496,11 +496,11 @@ export default function LeadDetailPage() {
               ))}
             </section>
           )}
-          <section className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 text-sm">
-            <h2 className="font-semibold text-gray-800 mb-2">Historial</h2>
-            <ol className="space-y-2">
+          <section className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 text-sm flex flex-col max-h-[70vh] lg:max-h-[calc(100vh-9rem)]">
+            <h2 className="font-semibold text-gray-800 mb-2 shrink-0">Historial</h2>
+            <ol className="space-y-2 overflow-y-auto min-h-0 flex-1 pr-1">
               {lead.events.map((e) => (
-                <li key={e.id} className="border-l-2 border-gray-200 pl-2">
+                <li key={e.id} className="border-l-2 border-gray-200 pl-2 wrap-break-word">
                   <p className="text-gray-800">{EVENT_LABEL[e.type] ?? e.type} <span className="text-gray-500">{describeEvent(e)}</span></p>
                   <p className="text-xs text-gray-400">{formatDateTime(e.createdAt)} · {e.actor?.startsWith('usuario:') ? 'usuario' : e.actor}</p>
                 </li>

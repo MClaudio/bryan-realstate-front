@@ -1,27 +1,21 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Sparkles } from 'lucide-react';
 import api from '../../services/api';
-
-interface OpenAiUsageSummary {
-  aiEnabled: boolean;
-  billingAvailable: boolean;
-  spentUsd: number | null;
-  limitUsd?: number | null;
-  since: string;
-  fetchedAt: string;
-  error: string | null;
-}
+import { useAuth } from '../../context/AuthContext';
+import { formatDateTime } from '../../utils/leadLabels';
+import { formatUsd, OPENAI_USAGE_EVENT, type OpenAiUsageSummary } from '../../utils/openaiUsage';
 
 const REFRESH_MS = 10 * 60 * 1000;
 
-const formatUsd = (value: number) =>
-  new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(value);
-
-/** Gasto de OpenAI del mes mostrado en el header, junto al selector de tema. */
+/** Saldo estimado de OpenAI (o gasto del mes) en el header. Solo con acceso a Configuración. */
 export const OpenAiCreditBadge = () => {
+  const { can } = useAuth();
+  const allowed = can('configuration', 'access');
   const [usage, setUsage] = useState<OpenAiUsageSummary | null>(null);
 
   useEffect(() => {
+    if (!allowed) return;
     let cancelled = false;
     const load = async () => {
       try {
@@ -31,41 +25,52 @@ export const OpenAiCreditBadge = () => {
         // non-critical
       }
     };
+    const onChange = (event: Event) => setUsage((event as CustomEvent<OpenAiUsageSummary>).detail);
     load();
     const id = window.setInterval(load, REFRESH_MS);
+    window.addEventListener(OPENAI_USAGE_EVENT, onChange);
     return () => {
       cancelled = true;
       window.clearInterval(id);
+      window.removeEventListener(OPENAI_USAGE_EVENT, onChange);
     };
-  }, []);
+  }, [allowed]);
 
-  if (!usage || !usage.aiEnabled) return null;
+  if (!allowed || !usage || !usage.aiEnabled) return null;
 
-  const sinceLabel = new Date(usage.since).toLocaleDateString('es-EC', { timeZone: 'UTC' });
+  const { balance, spentUsd, limitUsd, error } = usage;
+  const spent = spentUsd === null ? null : `${formatUsd(spentUsd)}${limitUsd !== null ? ` de ${formatUsd(limitUsd)}` : ''}`;
+  const monthDetail = spent ? `Gasto del mes: ${spent} (${formatDateTime(usage.fetchedAt)}).` : '';
+
   let label: string;
-  let title: string;
+  const details: string[] = [];
 
-  if (!usage.billingAvailable) {
+  if (balance) {
+    label = `Saldo IA ≈ ${formatUsd(balance.estimatedUsd)}${balance.stale ? ' *' : ''}`;
+    details.push(
+      `Saldo estimado: ${formatUsd(balance.recordedUsd)} anotados el ${formatDateTime(balance.recordedAt)} menos el gasto posterior.`,
+      balance.stale
+        ? `* Sin actualizar desde ${formatDateTime(balance.syncedAt)}.`
+        : `Actualizado: ${formatDateTime(balance.syncedAt)}.`,
+    );
+  } else if (!usage.billingAvailable) {
     label = 'IA activa';
-    title = 'Configura OPENAI_ADMIN_KEY en el backend para ver el gasto de OpenAI.';
-  } else if (usage.error || usage.spentUsd === null) {
-    label = 'Gasto IA: N/D';
-    title = `No se pudo consultar OpenAI: ${usage.error ?? 'sin datos'}`;
+    details.push('Configura OPENAI_ADMIN_KEY en el backend para ver el gasto y el saldo.');
   } else {
-    const limitUsd = Number.isFinite(usage.limitUsd) ? (usage.limitUsd as number) : null;
-    label = `Gasto IA: ${formatUsd(usage.spentUsd)}${limitUsd !== null ? `/${formatUsd(limitUsd)}` : ''}`;
-    title = `Gastado en OpenAI este mes (desde ${sinceLabel})${
-      limitUsd !== null ? ` de un límite mensual de ${formatUsd(limitUsd)}` : ''
-    }. Actualizado: ${new Date(usage.fetchedAt).toLocaleTimeString('es-EC')}`;
+    label = spent ? `Gasto IA: ${formatUsd(spentUsd as number)}` : 'Gasto IA: N/D';
+    details.push('Saldo no disponible: anótalo en Configuración → Integraciones.');
   }
+  if (monthDetail) details.push(monthDetail);
+  if (error) details.push(`No se pudo consultar OpenAI: ${error}.`);
 
   return (
-    <span
-      className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs font-medium whitespace-nowrap text-gray-700 bg-gray-50 border-gray-200 dark:text-gray-200 dark:bg-white/5 dark:border-white/10"
-      title={title}
+    <Link
+      to="/admin/configuracion?tab=integrations"
+      className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs font-medium whitespace-nowrap text-gray-700 bg-gray-50 border-gray-200 hover:bg-gray-100 dark:text-gray-200 dark:bg-white/5 dark:border-white/10 dark:hover:bg-white/10"
+      title={details.join('\n')}
     >
       <Sparkles className="w-3.5 h-3.5" />
       {label}
-    </span>
+    </Link>
   );
 };

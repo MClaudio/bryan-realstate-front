@@ -152,7 +152,7 @@ export const GoogleStatusBadge = () => {
       </button>
 
       {menuOpen && (
-        <div className="absolute right-0 top-full mt-2 z-50 w-64 rounded-xl border border-gray-200 bg-white shadow-xl p-3 space-y-2">
+        <div className="fixed inset-x-3 top-16 mx-auto max-w-[18rem] sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-64 z-50 rounded-xl border border-gray-200 bg-white shadow-xl p-3 space-y-2">
           <p className="text-xs text-gray-500">Cuenta de Google</p>
           <p className="text-sm font-medium text-gray-800 break-words">
             {status.accountEmail ?? (status.state === 'disconnected' ? 'Sin cuenta conectada' : 'Desconocida')}
