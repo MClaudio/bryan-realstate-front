@@ -1,4 +1,4 @@
-export const PERMISSION_ACTIONS = ['access', 'create', 'edit', 'delete', 'view', 'print', 'download'] as const;
+export const PERMISSION_ACTIONS = ['access', 'create', 'edit', 'delete', 'view', 'print', 'download', 'notify'] as const;
 export type PermissionAction = (typeof PERMISSION_ACTIONS)[number];
 
 export const ACTION_LABELS: Record<PermissionAction, string> = {
@@ -9,6 +9,7 @@ export const ACTION_LABELS: Record<PermissionAction, string> = {
   view: 'Ver',
   print: 'Imprimir',
   download: 'Descargar',
+  notify: 'Avisar',
 };
 
 export interface ModuleDef {
@@ -18,6 +19,8 @@ export interface ModuleDef {
   icon: string;
   inMenu: boolean;
   order: number;
+  /** Grupo del menú lateral (padre). Sin grupo, el módulo va en el primer nivel. */
+  group?: string;
   actions: PermissionAction[];
 }
 

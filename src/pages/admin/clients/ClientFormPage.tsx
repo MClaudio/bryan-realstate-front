@@ -12,6 +12,14 @@ import {
 } from '../../../utils/phoneFormatter';
 import { ClientRecommendationsPanel } from './ClientRecommendationsPanel';
 
+type AlertsPreference = 'DEFAULT' | 'REQUESTED' | 'OPTED_OUT';
+const ALERTS_SOURCE_LABELS: Record<string, string> = {
+  bot: 'por el asistente',
+  asesor: 'por un asesor',
+  boton_plantilla: 'con el botón del aviso',
+  mensaje: 'por mensaje del cliente',
+};
+
 export const ClientFormPage = () => {
   const { id } = useParams();
   const isEditMode = !!id;
@@ -34,9 +42,11 @@ export const ClientFormPage = () => {
       ruc: '',
       birthDate: '',
       notes: '',
-      interestDescription: ''
+      interestDescription: '',
+      alertsPreference: 'DEFAULT' as AlertsPreference
     }
   });
+  const [alertsMeta, setAlertsMeta] = useState<{ at: string | null; source: string | null; evidence: string | null } | null>(null);
 
   const phoneValue = watch('phone');
 
@@ -71,7 +81,13 @@ export const ClientFormPage = () => {
           reset({
             ...clientData,
             phone: phoneForInput,
-            birthDate: formattedDate
+            birthDate: formattedDate,
+            alertsPreference: clientData.alertsPreference ?? 'DEFAULT'
+          });
+          setAlertsMeta({
+            at: clientData.alertsPreferenceAt ?? null,
+            source: clientData.alertsPreferenceSource ?? null,
+            evidence: clientData.alertsPreferenceEvidence?.text ?? null,
           });
         } catch (error) {
           console.error('Error fetching client:', error);
@@ -184,6 +200,9 @@ export const ClientFormPage = () => {
       }
       if (data.interestDescription && data.interestDescription.trim().length > 0) {
         payload.interestDescription = data.interestDescription.trim();
+      }
+      if (isEditMode || data.alertsPreference !== 'DEFAULT') {
+        payload.alertsPreference = data.alertsPreference;
       }
 
       if (isEditMode) {
@@ -343,6 +362,24 @@ export const ClientFormPage = () => {
                   className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors resize-none"
                   placeholder="Ej: Busca una propiedad de 500m² en el centro..."
                 />
+              </div>
+              <div className="md:col-span-2">
+                <label className="block text-sm font-medium text-gray-700 mb-1">Avisos de nuevas propiedades</label>
+                <select
+                  {...register('alertsPreference')}
+                  className="w-full md:w-1/2 p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                >
+                  <option value="DEFAULT">Normal: recibe avisos de propiedades que le interesen</option>
+                  <option value="REQUESTED">Pidió que le avisemos</option>
+                  <option value="OPTED_OUT">No desea recibir recomendaciones</option>
+                </select>
+                {alertsMeta?.at && (
+                  <p className="text-xs text-gray-500 mt-1">
+                    Marcado el {new Date(alertsMeta.at).toLocaleString('es-EC', { timeZone: 'America/Guayaquil' })}
+                    {alertsMeta.source && ` · ${ALERTS_SOURCE_LABELS[alertsMeta.source] ?? alertsMeta.source}`}
+                    {alertsMeta.evidence && ` · "${alertsMeta.evidence}"`}
+                  </p>
+                )}
               </div>
             </div>
           </div>

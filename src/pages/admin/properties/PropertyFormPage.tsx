@@ -3,6 +3,7 @@ import { useForm, useWatch } from "react-hook-form";
 import api from "../../../services/api";
 import { useAuth } from "../../../context/AuthContext";
 import { useNavigate, useParams } from "react-router-dom";
+import PropertySocialPostsSection from "./PropertySocialPostsSection";
 import {
   Save,
   ArrowLeft,
@@ -34,6 +35,7 @@ interface Property {
   status: string;
   isPublic: boolean;
   isFeatured: boolean;
+  botEnabled: boolean;
   advisorId: string;
   advisor: {
     id: string;
@@ -159,6 +161,7 @@ export const PropertyFormPage = () => {
       salePrice: 0,
       isPublic: true,
       isFeatured: false,
+      botEnabled: true,
       owner: "",
       facebookUrl: "",
       tiktokUrl: "",
@@ -450,6 +453,7 @@ export const PropertyFormPage = () => {
           salePrice: propertyData.salePrice,
           isPublic: propertyData.isPublic,
           isFeatured: propertyData.isFeatured,
+          botEnabled: propertyData.botEnabled ?? true,
           owner: propertyData.owner || "",
           facebookUrl: propertyData.facebookUrl || "",
           tiktokUrl: propertyData.tiktokUrl || "",
@@ -1755,6 +1759,27 @@ export const PropertyFormPage = () => {
                 />
               </div>
             </div>
+          
+            <div className="mt-8 border-t border-gray-200 pt-6">
+              <label className="flex items-start gap-2 text-sm text-gray-700">
+                <input
+                  type="checkbox"
+                  {...register("botEnabled")}
+                  className="w-4 h-4 mt-0.5 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                />
+                <span>
+                  <span className="font-medium">Disponible para el agente IA</span>
+                  <span className="block text-xs text-gray-500">
+                    El asistente de WhatsApp, Messenger e Instagram puede ofrecer esta propiedad (además debe estar Pública y En venta).
+                  </span>
+                </span>
+              </label>
+            </div>
+            {isEditMode && id && (
+              <PropertySocialPostsSection
+                property={{ id, code: String(getValues("code") ?? ""), address: String(getValues("address") ?? "") }}
+              />
+            )}
           </div>
 
           {/* Submit Button */}

@@ -16,6 +16,11 @@ import { DashboardPage } from './pages/admin/DashboardPage';
 import { PropertiesManagementPage } from './pages/admin/properties/PropertiesManagementPage';
 import { PropertyFormPage } from './pages/admin/properties/PropertyFormPage';
 import { PropertyViewPage } from './pages/admin/properties/PropertyViewPage';
+import SocialPostsPage from './pages/admin/social-posts/SocialPostsPage';
+import LeadsPage from './pages/admin/leads/LeadsPage';
+import LeadDetailPage from './pages/admin/leads/LeadDetailPage';
+import AppointmentsPage from './pages/admin/appointments/AppointmentsPage';
+import LeadReportsPage from './pages/admin/lead-reports/LeadReportsPage';
 // Legacy free-form processes: data kept in the DB, screen disabled for now.
 // import { ProcessesPage } from './pages/admin/processes/ProcessesPage';
 import { SaleProcessesPage } from './pages/admin/processes/SaleProcessesPage';
@@ -26,6 +31,7 @@ import { ClientsManagementPage } from './pages/admin/clients/ClientsManagementPa
 import { ClientFormPage } from './pages/admin/clients/ClientFormPage';
 import { GoogleOAuthCallbackPage } from './pages/admin/clients/GoogleOAuthCallbackPage';
 import { ConfigurationPage } from './pages/admin/configuration/ConfigurationPage';
+import { ProviderOAuthCallbackPage } from './pages/admin/configuration/ProviderOAuthCallbackPage';
 import { FilesManagementPage } from './pages/admin/files/FilesManagementPage';
 import { BlacklistManagementPage } from './pages/admin/blacklist/BlacklistManagementPage';
 import { BlacklistFormPage } from './pages/admin/blacklist/BlacklistFormPage';
@@ -55,6 +61,8 @@ function App() {
             <Route path="/admin/reset-password" element={<ResetPasswordPage />} />
             <Route path="/reset-password" element={<ResetPasswordPage />} />
             <Route path="/oauth/google/callback" element={<GoogleOAuthCallbackPage />} />
+            <Route path="/oauth/meta/callback" element={<ProviderOAuthCallbackPage provider="meta" />} />
+            <Route path="/oauth/tiktok/callback" element={<ProviderOAuthCallbackPage provider="tiktok" />} />
 
             {/* Protected Admin Routes */}
             <Route element={<ProtectedRoute />}>
@@ -126,6 +134,25 @@ function App() {
                 </Route>
                 <Route element={<PermissionRoute module="configuration" />}>
                   <Route path="/admin/configuracion" element={<ConfigurationPage />} />
+                </Route>
+
+                {/* Captación: leads, citas y reportes */}
+                <Route element={<PermissionRoute module="leads" />}>
+                  <Route path="/admin/leads" element={<LeadsPage />} />
+                  <Route element={<PermissionRoute module="leads" action="view" orActions={['edit']} />}>
+                    <Route path="/admin/leads/:id" element={<LeadDetailPage />} />
+                  </Route>
+                </Route>
+                <Route element={<PermissionRoute module="appointments" />}>
+                  <Route path="/admin/citas" element={<AppointmentsPage />} />
+                </Route>
+                <Route element={<PermissionRoute module="lead_reports" />}>
+                  <Route path="/admin/captacion" element={<LeadReportsPage />} />
+                </Route>
+
+                {/* Publicaciones con palabra clave (captación por comentarios) */}
+                <Route element={<PermissionRoute module="social_posts" />}>
+                  <Route path="/admin/publicaciones" element={<SocialPostsPage />} />
                 </Route>
 
                 {/* Blacklist Routes */}

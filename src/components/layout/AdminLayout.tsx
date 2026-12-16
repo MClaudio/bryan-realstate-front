@@ -1,5 +1,7 @@
 import { Outlet, Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import { GoogleStatusBadge } from './GoogleStatusBadge';
+import { WhatsappStatusBadge } from './WhatsappStatusBadge';
 import { useTheme } from '../../context/ThemeContext';
 import { 
   LayoutDashboard, 
@@ -23,14 +25,25 @@ import {
   Check,
   Workflow,
   ShieldCheck,
+  Megaphone,
+  Magnet,
+  CalendarCheck,
+  BarChart3,
+  Handshake,
+  ChevronRight,
+  Download,
   type LucideIcon,
 } from 'lucide-react';
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useMemo } from 'react';
+import { MENU_GROUPS } from './menuGroups';
 import api, { getApiBaseUrl } from '../../services/api';
 import Swal from 'sweetalert2';
 import appVersion from '../../version.json';
 import { io, type Socket } from 'socket.io-client';
 import { OpenAiCreditBadge } from './OpenAiCreditBadge';
+import { PushBanner, PushToggle } from '../notifications/PushControls';
+import { disablePush, syncPushOnLogin } from '../../services/push';
+import { usePwaInstall } from '../../hooks/usePwaInstall';
 
 const MENU_ICONS: Record<string, LucideIcon> = {
   LayoutDashboard,
@@ -43,6 +56,51 @@ const MENU_ICONS: Record<string, LucideIcon> = {
   ShieldX,
   Settings,
   Bell,
+  Megaphone,
+  Magnet,
+  CalendarCheck,
+  BarChart3,
+  Handshake,
+};
+
+interface MenuLeaf {
+  kind: 'item';
+  path: string;
+  icon: LucideIcon;
+  label: string;
+  order: number;
+}
+
+interface MenuGroupNode {
+  kind: 'group';
+  key: string;
+  label: string;
+  icon: LucideIcon;
+  order: number;
+  children: MenuLeaf[];
+}
+
+type MenuNode = MenuLeaf | MenuGroupNode;
+
+const OPEN_GROUPS_STORAGE_KEY = 'sidebar:openGroups';
+
+const isPathActive = (pathname: string, path: string) =>
+  pathname === path || pathname.startsWith(`${path}/`);
+
+// Un segmento de URL que es un identificador (UUID, número o hash largo) no
+// debe mostrarse como título: en /admin/leads/<id> el título es "leads".
+const isIdSegment = (segment: string) =>
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(segment) ||
+  /^\d+$/.test(segment) ||
+  /^[0-9a-f]{16,}$/i.test(segment);
+
+const headerTitleFromPath = (pathname: string) => {
+  const segment = pathname
+    .split('/')
+    .filter(Boolean)
+    .filter((s) => !isIdSegment(s))
+    .pop();
+  return segment?.replace(/-/g, ' ') || 'Dashboard';
 };
 
 interface AppConfig {
@@ -68,6 +126,7 @@ export const AdminLayout = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const { canInstall, install } = usePwaInstall();
   const userMenuRef = useRef<HTMLDivElement>(null);
   const [appConfig, setAppConfig] = useState<AppConfig | null>(null);
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
@@ -192,6 +251,11 @@ export const AdminLayout = () => {
     fetchUnreadNotifications();
   }, [token, canNotifications]);
 
+  // Notificaciones del navegador: si este dispositivo ya dio permiso, queda suscrito al usuario que entró.
+  useEffect(() => {
+    if (token && canNotifications) void syncPushOnLogin();
+  }, [token, canNotifications]);
+
   useEffect(() => {
     const checkMobile = () => {
       const mobile = window.innerWidth < 768;
@@ -228,20 +292,113 @@ export const AdminLayout = () => {
 
   // Cerrar menú al cambiar de ruta - handled by click-outside listener
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    // Este dispositivo deja de recibir avisos del usuario que sale (antes de borrar la sesión).
+    await Promise.race([disablePush(), new Promise((resolve) => setTimeout(resolve, 2000))]);
     logout();
     navigate('/admin/login');
   };
 
   // Menú generado desde el catálogo de módulos: solo los marcados inMenu y a los que el perfil tiene acceso.
   // El Dashboard siempre se muestra; sin acceso la página aparece bloqueada.
-  const filteredMenuItems = modules.filter(
-    (m) => m.inMenu && (m.key === 'dashboard' || canAccess(m.key)),
-  ).map((m) => ({
-    path: m.path,
-    icon: MENU_ICONS[m.icon] ?? LayoutDashboard,
-    label: m.label,
-  }));
+  // Los módulos con "group" se agrupan bajo un padre (un solo nivel). Un grupo con un único hijo
+  // visible se muestra plano y un grupo sin hijos visibles no se muestra.
+  const menuTree = useMemo<MenuNode[]>(() => {
+    const groupDefs = new Map(MENU_GROUPS.map((g) => [g.key, g]));
+    const children = new Map<string, MenuLeaf[]>();
+    const nodes: MenuNode[] = [];
+
+    for (const m of modules) {
+      if (!m.inMenu || (m.key !== 'dashboard' && !canAccess(m.key))) continue;
+      const leaf: MenuLeaf = {
+        kind: 'item',
+        path: m.path,
+        icon: MENU_ICONS[m.icon] ?? LayoutDashboard,
+        label: m.label,
+        order: m.order,
+      };
+      if (m.group && groupDefs.has(m.group)) {
+        const list = children.get(m.group) ?? [];
+        list.push(leaf);
+        children.set(m.group, list);
+      } else {
+        nodes.push(leaf);
+      }
+    }
+
+    for (const [key, items] of children) {
+      const def = groupDefs.get(key)!;
+      items.sort((a, b) => a.order - b.order);
+      if (items.length === 1) {
+        nodes.push({ ...items[0], order: def.order });
+      } else {
+        nodes.push({
+          kind: 'group',
+          key,
+          label: def.label,
+          icon: MENU_ICONS[def.icon] ?? LayoutDashboard,
+          order: def.order,
+          children: items,
+        });
+      }
+    }
+
+    return nodes.sort((a, b) => a.order - b.order);
+  }, [modules, canAccess]);
+
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(() => {
+    try {
+      return JSON.parse(localStorage.getItem(OPEN_GROUPS_STORAGE_KEY) || '{}');
+    } catch {
+      return {};
+    }
+  });
+
+  useEffect(() => {
+    localStorage.setItem(OPEN_GROUPS_STORAGE_KEY, JSON.stringify(openGroups));
+  }, [openGroups]);
+
+  // Abre automáticamente el grupo que contiene la ruta actual.
+  useEffect(() => {
+    const activeGroup = menuTree.find(
+      (n): n is MenuGroupNode =>
+        n.kind === 'group' && n.children.some((c) => isPathActive(location.pathname, c.path)),
+    );
+    if (activeGroup) {
+      setOpenGroups((prev) => (prev[activeGroup.key] ? prev : { ...prev, [activeGroup.key]: true }));
+    }
+  }, [location.pathname, menuTree]);
+
+  const isCollapsed = !isSidebarOpen && !isMobile;
+
+  const handleGroupClick = (key: string) => {
+    if (isCollapsed) {
+      // Con el sidebar contraído no hay espacio para los hijos: se expande y se abre el grupo.
+      setIsSidebarOpen(true);
+      setOpenGroups((prev) => ({ ...prev, [key]: true }));
+      return;
+    }
+    setOpenGroups((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
+
+  const renderLeaf = (item: MenuLeaf, nested = false) => {
+    const isActive = isPathActive(location.pathname, item.path);
+    return (
+      <li key={item.path}>
+        <Link
+          to={item.path}
+          title={isCollapsed ? item.label : undefined}
+          onClick={() => isMobile && setIsSidebarOpen(false)}
+          className={`flex items-center gap-3 p-3 rounded-lg transition-colors ${nested ? 'pl-6' : ''} ${
+            isActive ? 'bg-blue-50 text-blue-600' : 'text-gray-600 hover:bg-gray-50'
+          }`}
+        >
+          <item.icon className="w-5 h-5 shrink-0" />
+          <span className={`truncate ${isCollapsed ? 'hidden' : 'block'}`}>{item.label}</span>
+        </Link>
+      </li>
+    );
+  };
 
   return (
     <div className={`flex h-screen bg-gray-50 ${themeClass}`}>
@@ -301,26 +458,39 @@ export const AdminLayout = () => {
         </div>
 
         {/* Navigation */}
-        <nav className="flex-1 p-4">
-          <ul className="space-y-2">
-            {filteredMenuItems.map((item) => {
-              const isActive = location.pathname === item.path;
+        <nav className="flex-1 p-4 overflow-y-auto">
+          <ul className="space-y-1">
+            {menuTree.map((node) => {
+              if (node.kind === 'item') return renderLeaf(node);
+
+              const hasActiveChild = node.children.some((c) => isPathActive(location.pathname, c.path));
+              const isOpen = !isCollapsed && !!openGroups[node.key];
               return (
-                <li key={item.path}>
-                  <Link
-                    to={item.path}
-                    onClick={() => isMobile && setIsSidebarOpen(false)}
-                    className={`flex items-center gap-3 p-3 rounded-lg transition-colors ${
-                      isActive
-                        ? 'bg-blue-50 text-blue-600 border border-blue-200'
-                        : 'text-gray-600 hover:bg-gray-50'
+                <li key={node.key}>
+                  <button
+                    type="button"
+                    onClick={() => handleGroupClick(node.key)}
+                    title={isCollapsed ? node.label : undefined}
+                    aria-expanded={isOpen}
+                    className={`flex items-center gap-3 w-full p-3 rounded-lg transition-colors hover:bg-gray-50 ${
+                      hasActiveChild ? 'text-blue-600' : 'text-gray-600'
                     }`}
                   >
-                    <item.icon className="w-5 h-5" />
-                    <span className={`${!isSidebarOpen && !isMobile ? 'hidden' : 'block'}`}>
-                      {item.label}
+                    <node.icon className="w-5 h-5 shrink-0" />
+                    <span className={`flex-1 text-left truncate ${isCollapsed ? 'hidden' : 'block'}`}>
+                      {node.label}
                     </span>
-                  </Link>
+                    <ChevronRight
+                      className={`w-4 h-4 shrink-0 text-gray-400 transition-transform duration-200 ${
+                        isOpen ? 'rotate-90' : ''
+                      } ${isCollapsed ? 'hidden' : 'block'}`}
+                    />
+                  </button>
+                  {isOpen && (
+                    <ul className="mt-1 space-y-1">
+                      {node.children.map((child) => renderLeaf(child, true))}
+                    </ul>
+                  )}
                 </li>
               );
             })}
@@ -361,6 +531,18 @@ export const AdminLayout = () => {
                   <UserCircle className="w-4 h-4 shrink-0" />
                   <span>Mi Perfil</span>
                 </Link>
+                {canInstall && (
+                  <button
+                    onClick={() => {
+                      setUserMenuOpen(false);
+                      void install();
+                    }}
+                    className="flex items-center gap-3 w-full px-4 py-2 text-gray-700 hover:bg-gray-50 transition-colors"
+                  >
+                    <Download className="w-4 h-4 shrink-0" />
+                    <span>Instalar app</span>
+                  </button>
+                )}
                 <div className="border-t border-gray-100 my-1" />
                 <button
                   onClick={handleLogout}
@@ -398,10 +580,12 @@ export const AdminLayout = () => {
               </button>
             )}
             <h1 className="text-xl font-semibold text-gray-800 capitalize">
-              {location.pathname.split('/').filter(Boolean).pop()?.replace('-', ' ') || 'Dashboard'}
+              {headerTitleFromPath(location.pathname)}
             </h1>
           </div>
           <div className="flex items-center gap-4">
+            <WhatsappStatusBadge />
+            <GoogleStatusBadge />
             <OpenAiCreditBadge />
             <div className="relative" ref={themeMenuRef}>
               <button
@@ -492,6 +676,7 @@ export const AdminLayout = () => {
 
         {/* Page Content */}
         <main className="flex-1 overflow-auto p-6">
+          {canNotifications && <PushBanner />}
           <Outlet />
         </main>
       </div>
@@ -516,7 +701,8 @@ export const AdminLayout = () => {
             </button>
           </div>
 
-          <div className="p-4 border-b border-gray-100">
+          <div className="p-4 border-b border-gray-100 space-y-3">
+            <PushToggle />
             <button
               onClick={() => {
                 setNotificationsOpen(false);
@@ -528,7 +714,7 @@ export const AdminLayout = () => {
             </button>
           </div>
 
-          <div className="h-[calc(100%-8.5rem)] overflow-y-auto p-4 space-y-3">
+          <div className="h-[calc(100%-12.5rem)] overflow-y-auto p-4 space-y-3">
             {loadingUnread ? (
               <p className="text-sm text-gray-500">Cargando notificaciones...</p>
             ) : unreadNotifications.length === 0 ? (

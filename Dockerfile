@@ -16,12 +16,21 @@ ENV VITE_APP_NAME=${VITE_APP_NAME}
 COPY . .
 RUN npm run build
 
-RUN echo "Build completed at $(date)" > dist/build-info.txt
+# SHA del commit: el workflow lo pasa para poder verificar qué versión quedó
+# desplegada (GET /build-info.txt). Va después del build para no invalidar su caché.
+ARG BUILD_SHA=local
+RUN echo "Build completed at $(date) sha=${BUILD_SHA}" > dist/build-info.txt
 
 # ---- Etapa 2: runtime (nginx sirviendo el build estático) ----
 FROM nginx:stable-alpine AS runtime
 
+# Host del backend en la red interna de EasyPanel. Producción usa el valor por
+# defecto (bryan-backend); el workflow de test pasa bryan-backend-test para que
+# el frontend de test nunca hable con el backend de producción.
+ARG BACKEND_HOST=bryan-backend
+
 COPY nginx.conf /etc/nginx/conf.d/default.conf
+RUN sed -i "s#http://bryan-backend:3000#http://${BACKEND_HOST}:3000#g" /etc/nginx/conf.d/default.conf
 COPY --from=builder /app/dist /usr/share/nginx/html
 
 EXPOSE 80

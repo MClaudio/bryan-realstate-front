@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
-import { Plus, Edit, Eye, Trash2, Search, User, Phone, Mail, Calendar, RefreshCcw, X, ContactRound, CheckCircle2, AlertTriangle } from 'lucide-react';
+import { Plus, Edit, Eye, Trash2, Search, User, Phone, Mail, Calendar, RefreshCcw, X, ContactRound } from 'lucide-react';
 import api from '../../../services/api';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { alertConfirm, alertError, toastSuccess } from '../../../utils/alerts';
 import { Can } from '../../../components/common/Can';
 import { ClientInfoModal } from '../../../components/clients/ClientInfoModal';
@@ -57,38 +57,22 @@ interface SyncResult {
   exclusionsStored: number;
 }
 
-interface GoogleStatus {
-  connected: boolean;
-  needsReauth: boolean;
-  hasRefreshToken: boolean;
-  expiresAt: string | null;
-  lastRefreshAt: string | null;
-  lastSyncAt: string | null;
-  lastError: string | null;
-}
-
 const PAGE_SIZE_OPTIONS = [10, 20, 50, 70, 100, 500, 1000];
 
 export const ClientsManagementPage = () => {
   const { can } = useAuth();
   // Sincronizar contactos (Google) crea clientes: ligado al permiso de crear.
   const canSync = can('clients', 'create');
-  const location = useLocation();
-  const navigate = useNavigate();
   const [clients, setClients] = useState<Client[]>([]);
   const [viewClientId, setViewClientId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [syncModalOpen, setSyncModalOpen] = useState(false);
-  const [authModalOpen, setAuthModalOpen] = useState(false);
-  const [authUrlLoading, setAuthUrlLoading] = useState(false);
-  const [googleAuthUrl, setGoogleAuthUrl] = useState('');
   const [previewLoading, setPreviewLoading] = useState(false);
   const [syncing, setSyncing] = useState(false);
   const [previewData, setPreviewData] = useState<GooglePreviewResponse | null>(null);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [syncResult, setSyncResult] = useState<SyncResult | null>(null);
-  const [googleStatus, setGoogleStatus] = useState<GoogleStatus | null>(null);
   const [pageSize, setPageSize] = useState<number>(10);
   const [page, setPage] = useState(1);
 
@@ -110,18 +94,6 @@ export const ClientsManagementPage = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [page, pageSize, debouncedSearch]);
 
-  useEffect(() => {
-    if (canSync) fetchGoogleStatus();
-  }, [canSync]);
-
-  const fetchGoogleStatus = async () => {
-    try {
-      const response = await api.get<GoogleStatus>('/sync/google-status');
-      setGoogleStatus(response.data);
-    } catch (error) {
-      console.error('Error fetching Google status:', error);
-    }
-  };
 
   const fetchClients = async () => {
     try {
@@ -167,21 +139,6 @@ export const ClientsManagementPage = () => {
     await fetchPreview();
   };
 
-  const openGoogleAuthModal = async () => {
-    setAuthUrlLoading(true);
-    try {
-      const response = await api.get<{ authUrl: string }>('/sync/google-auth-url');
-      setGoogleAuthUrl(response.data.authUrl);
-      setAuthModalOpen(true);
-    } catch (error: any) {
-      console.error('Error loading Google auth URL:', error);
-      const msg = error.response?.data?.message || 'No se pudo iniciar la autenticación con Google.';
-      alertError('Error de autenticación', msg);
-    } finally {
-      setAuthUrlLoading(false);
-    }
-  };
-
   const fetchPreview = async () => {
     setPreviewLoading(true);
     try {
@@ -194,7 +151,7 @@ export const ClientsManagementPage = () => {
 
       if (String(msg).includes('Google no está conectado')) {
         setSyncModalOpen(false);
-        await openGoogleAuthModal();
+        alertError('Google no conectado', 'Conecta Google desde el indicador de la barra superior.');
         return;
       }
 
@@ -203,24 +160,6 @@ export const ClientsManagementPage = () => {
       setPreviewLoading(false);
     }
   };
-
-  useEffect(() => {
-    const params = new URLSearchParams(location.search);
-    if (params.get('google_connected') !== '1') return;
-
-    params.delete('google_connected');
-    const nextSearch = params.toString();
-    navigate(
-      {
-        pathname: location.pathname,
-        search: nextSearch ? `?${nextSearch}` : '',
-      },
-      { replace: true },
-    );
-
-    void openSyncModal();
-    void fetchGoogleStatus();
-  }, [location.pathname, location.search, navigate]);
 
   const toggleSelected = (candidateId: string) => {
     setSelectedIds((prev) => {
@@ -263,7 +202,7 @@ export const ClientsManagementPage = () => {
 
       setSyncResult(response.data);
       toastSuccess('Sincronización completada');
-      await Promise.all([fetchClients(), fetchPreview(), fetchGoogleStatus()]);
+      await Promise.all([fetchClients(), fetchPreview()]);
     } catch (error: any) {
       console.error('Error syncing google contacts:', error);
       const msg = error.response?.data?.message || 'No se pudo completar la sincronización.';
@@ -280,24 +219,6 @@ export const ClientsManagementPage = () => {
         <div className="flex items-center gap-3">
           {canSync && (
             <>
-            {googleStatus && (
-              googleStatus.connected ? (
-                <span
-                  className="flex items-center gap-1.5 text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1.5 rounded-lg"
-                  title={googleStatus.lastRefreshAt ? `Última renovación: ${new Date(googleStatus.lastRefreshAt).toLocaleString()}` : undefined}
-                >
-                  <CheckCircle2 size={14} /> Google conectado
-                </span>
-              ) : (
-                <button
-                  onClick={openGoogleAuthModal}
-                  className="flex items-center gap-1.5 text-xs font-medium text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-1.5 rounded-lg hover:bg-amber-100"
-                  title={googleStatus.lastError ?? 'Es necesario reconectar la cuenta de Google'}
-                >
-                  <AlertTriangle size={14} /> Reconexión requerida
-                </button>
-              )
-            )}
             <button
               onClick={openSyncModal}
               className="bg-emerald-600 text-white px-4 py-2 rounded-lg hover:bg-emerald-700 flex items-center gap-2"
@@ -618,49 +539,6 @@ export const ClientsManagementPage = () => {
                 className="bg-emerald-600 text-white px-5 py-2 rounded-lg hover:bg-emerald-700 disabled:bg-emerald-300"
               >
                 {syncing ? 'Sincronizando...' : 'Confirmar sincronización'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {authModalOpen && (
-        <div className="fixed inset-0 z-60 bg-black/50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-xl shadow-xl w-full max-w-lg overflow-hidden">
-            <div className="px-6 py-4 border-b flex items-center justify-between">
-              <h2 className="text-lg font-bold text-gray-800">Conectar Google Contacts</h2>
-              <button
-                className="text-gray-500 hover:text-gray-700"
-                onClick={() => setAuthModalOpen(false)}
-                title="Cerrar"
-              >
-                <X size={22} />
-              </button>
-            </div>
-
-            <div className="px-6 py-5 space-y-3 text-sm text-gray-700">
-              <p>
-                Tu cuenta aún no está autenticada con Google. Debes autorizar acceso a contactos
-                para continuar con la sincronización.
-              </p>
-              <p className="text-gray-500">
-                Al autorizar, volverás automáticamente al sistema.
-              </p>
-            </div>
-
-            <div className="px-6 py-4 border-t flex justify-end gap-3">
-              <button
-                onClick={() => setAuthModalOpen(false)}
-                className="px-4 py-2 text-gray-700 hover:text-gray-900"
-              >
-                Cancelar
-              </button>
-              <button
-                onClick={() => window.location.assign(googleAuthUrl)}
-                disabled={authUrlLoading || !googleAuthUrl}
-                className="bg-emerald-600 text-white px-5 py-2 rounded-lg hover:bg-emerald-700 disabled:bg-emerald-300"
-              >
-                {authUrlLoading ? 'Preparando...' : 'Autenticar con Google'}
               </button>
             </div>
           </div>

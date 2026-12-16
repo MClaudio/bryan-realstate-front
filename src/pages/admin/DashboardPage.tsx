@@ -16,6 +16,7 @@ import api, { resolveFileUrl } from "../../services/api";
 import { useAuth } from "../../context/AuthContext";
 import { Link } from "react-router-dom";
 import { PROPERTY_STATUS_LABELS } from "../../utils/propertyEnums";
+import LeadCaptureWidget from "./LeadCaptureWidget";
 
 interface DashboardData {
   counters: {
@@ -618,6 +619,8 @@ const DashboardContent = () => {
           </button>
         </div>
       </div>
+
+      <LeadCaptureWidget />
 
       {/* Stats Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
