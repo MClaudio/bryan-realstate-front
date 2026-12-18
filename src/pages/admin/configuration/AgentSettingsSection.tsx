@@ -303,7 +303,7 @@ export default function AgentSettingsSection({ view }: { view: AgentView }) {
           Agente activo (si se desactiva, solo se capturan los mensajes)
         </label>
         <div>
-          <label className="block text-xs font-medium text-gray-600 mb-1">Nombre del asistente</label>
+          <label className="block text-xs font-medium text-gray-600 mb-1">Nombre con el que se presenta</label>
           <input className={input} value={settings.personaName} disabled={!canEdit} onChange={(e) => patch({ personaName: e.target.value })} />
         </div>
         <div>
