@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { useNavigate, useParams } from 'react-router-dom';
-import api from '../../../services/api';
+import api, { storeSessionTokens } from '../../../services/api';
 import { Save, ArrowLeft, Eye, EyeOff } from 'lucide-react';
 import { alertError, toastSuccess } from '../../../utils/alerts';
 import { useAuth } from '../../../context/AuthContext';
@@ -11,8 +11,9 @@ export const UserFormPage = () => {
   const { id } = useParams();
   const isEditMode = !!id;
   const navigate = useNavigate();
-  const { user: currentUser } = useAuth();
-  const isAdmin = currentUser?.type === 'ADMIN';
+  const { can } = useAuth();
+  // Quien puede editar Usuarios cambia contraseñas sin la actual (misma regla que el backend).
+  const isAdmin = can('users', 'edit');
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [isActive, setIsActive] = useState(true);
@@ -115,8 +116,8 @@ export const UserFormPage = () => {
 
   const handleChangePassword = async () => {
     if (!isEditMode) return;
-    if (newPassword.length < 6) {
-      alertError('Nueva contraseña inválida', 'Debe tener al menos 6 caracteres');
+    if (newPassword.length < 10) {
+      alertError('Nueva contraseña inválida', 'Debe tener al menos 10 caracteres');
       return;
     }
     if (newPassword !== confirmPassword) {
@@ -128,7 +129,8 @@ export const UserFormPage = () => {
       if (!isAdmin) {
         payload.currentPassword = currentPassword;
       }
-      await api.patch(`/users/${id}/password`, payload);
+      const res = await api.patch(`/users/${id}/password`, payload);
+      storeSessionTokens(res.data);
       toastSuccess('Contraseña actualizada');
       setCurrentPassword('');
       setNewPassword('');
@@ -212,12 +214,13 @@ export const UserFormPage = () => {
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Perfil (acceso a módulos)</label>
-            <select {...register('profileId')} className="w-full p-2 border rounded-md">
-              <option value="">{isEditMode ? 'Sin perfil' : 'Perfil ADMIN (por defecto)'}</option>
+            <select {...register('profileId', { required: isEditMode ? false : 'Selecciona un perfil' })} className="w-full p-2 border rounded-md">
+              <option value="">{isEditMode ? 'Sin perfil' : 'Selecciona un perfil'}</option>
               {profiles.filter((p) => p.isActive).map((p) => (
                 <option key={p.id} value={p.id}>{p.name}</option>
               ))}
             </select>
+            {errors.profileId && <p className="text-xs text-red-600 mt-1">{String(errors.profileId.message)}</p>}
             <p className="text-xs text-gray-500 mt-1">Define qué módulos y acciones puede usar.</p>
           </div>
 
@@ -288,7 +291,7 @@ export const UserFormPage = () => {
                       type={showPassword ? "text" : "password"}
                       {...register('password', { 
                         required: 'La contraseña es requerida',
-                        minLength: { value: 6, message: 'Mínimo 6 caracteres' }
+                        minLength: { value: 10, message: 'Mínimo 10 caracteres' }
                       })}
                       className={`w-full p-2 border rounded-md pr-10 ${errors.password ? 'border-red-300 focus:border-red-500 focus:ring-red-500' : 'border-gray-300 focus:border-blue-500 focus:ring-blue-500'}`}
                       placeholder="********"

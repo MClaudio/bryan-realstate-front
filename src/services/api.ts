@@ -106,6 +106,9 @@ export const resolveFileUrl = (
   const p = typeof file.path === 'string' ? file.path.trim() : '';
   // Caso 1: URL absoluta (S3 presignada). La usamos directamente, sin roundtrip extra.
   if (/^https?:\/\//i.test(p)) return p;
+  // Almacenamiento local: el backend ya devuelve la ruta estática. /public/files/:id solo sirve
+  // el logo y las imágenes de propiedades publicadas, así que no se usa para el resto.
+  if (/^\/?uploads\//i.test(p)) return resolveAssetUrl(p.startsWith('/') ? p : `/${p}`);
   // Caso 2: tenemos id, mejor pasar por el controller /public/files/:id que hace redirect a S3
   // (o sirve el archivo local si no hay S3).
   if (file.id !== null && file.id !== undefined && String(file.id).trim() !== '') {
@@ -207,6 +210,18 @@ const clearStoredSession = () => {
   sessionStorage.removeItem('refresh_token');
   sessionStorage.removeItem('user');
 };
+
+/**
+ * Guarda los tokens nuevos que devuelve el backend tras cambiar la propia contraseña
+ * (el cambio invalida los anteriores). No hace nada si la respuesta no los trae.
+ */
+export const storeSessionTokens = (data: { access_token?: string; refresh_token?: string } | null | undefined) => {
+  if (data?.access_token) setStoredTokens(data.access_token, data.refresh_token);
+};
+
+/** Solo enlaces http(s): evita que un `javascript:` guardado en un campo de URL se ejecute al hacer clic. */
+export const safeHttpUrl = (url: string | null | undefined): string | undefined =>
+  typeof url === 'string' && /^https?:\/\//i.test(url.trim()) ? url.trim() : undefined;
 
 const setStoredTokens = (accessToken: string, refreshToken?: string) => {
   localStorage.setItem('token', accessToken);

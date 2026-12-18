@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
-import api from '../../services/api';
+import api, { storeSessionTokens } from '../../services/api';
 import { Save, Eye, EyeOff, User } from 'lucide-react';
 import { alertError, toastSuccess } from '../../utils/alerts';
 import { useAuth } from '../../context/AuthContext';
@@ -96,8 +96,8 @@ export const ProfilePage = () => {
   };
 
   const handleChangePassword = async () => {
-    if (newPassword.length < 6) {
-      alertError('Nueva contraseña inválida', 'Debe tener al menos 6 caracteres');
+    if (newPassword.length < 10) {
+      alertError('Nueva contraseña inválida', 'Debe tener al menos 10 caracteres');
       return;
     }
     if (newPassword !== confirmPassword) {
@@ -109,10 +109,12 @@ export const ProfilePage = () => {
       return;
     }
     try {
-      await api.patch(`/users/${currentUser!.id}/password`, {
+      const res = await api.patch(`/users/${currentUser!.id}/password`, {
         currentPassword,
         newPassword,
       });
+      // El cambio cierra las demás sesiones; esta sigue con los tokens nuevos.
+      storeSessionTokens(res.data);
       toastSuccess('Contraseña actualizada');
       setCurrentPassword('');
       setNewPassword('');
