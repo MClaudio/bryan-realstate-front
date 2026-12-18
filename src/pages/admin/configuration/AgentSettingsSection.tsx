@@ -43,6 +43,8 @@ interface AgentSettings {
   followupAfterDays: number;
   followupMax: number;
   followupTemplateName: string | null;
+  followupWhatsappLine: 'EMPRESA' | 'ASESOR' | null;
+  followupOtherChannelsLine: 'EMPRESA' | 'ASESOR' | null;
 }
 
 interface Faq {
@@ -240,6 +242,8 @@ export default function AgentSettingsSection({ view }: { view: AgentView }) {
         followupAfterDays: Number(settings.followupAfterDays),
         followupMax: Number(settings.followupMax),
         followupTemplateName: settings.followupTemplateName?.trim() || null,
+        followupWhatsappLine: settings.followupWhatsappLine || null,
+        followupOtherChannelsLine: settings.followupOtherChannelsLine || null,
       });
       setSettings({ ...data, nonWorkingDays: (data.nonWorkingDays ?? []).map((d: string) => d.slice(0, 10)) });
       setExamplesText((data.styleExamples ?? []).join('\n\n'));
@@ -639,8 +643,28 @@ export default function AgentSettingsSection({ view }: { view: AgentView }) {
                 onChange={(e) => patch({ followupTemplateName: e.target.value })} />
             </div>
           </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-2xl mt-4">
+            <div>
+              <label className="block text-xs font-medium text-gray-600 mb-1">Si escribió por WhatsApp</label>
+              <select className={input} value={settings.followupWhatsappLine ?? ''} disabled={!canEdit}
+                onChange={(e) => patch({ followupWhatsappLine: (e.target.value || null) as AgentSettings['followupWhatsappLine'] })}>
+                <option value="">La misma línea por la que escribió</option>
+                <option value="ASESOR">Siempre WhatsApp de ventas (asesor)</option>
+                <option value="EMPRESA">Siempre WhatsApp API (empresa)</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-gray-600 mb-1">Si escribió por Messenger o Instagram</label>
+              <select className={input} value={settings.followupOtherChannelsLine ?? ''} disabled={!canEdit}
+                onChange={(e) => patch({ followupOtherChannelsLine: (e.target.value || null) as AgentSettings['followupOtherChannelsLine'] })}>
+                <option value="">Desactivado (no enviar)</option>
+                <option value="ASESOR">WhatsApp de ventas (asesor)</option>
+                <option value="EMPRESA">WhatsApp API (empresa)</option>
+              </select>
+            </div>
+          </div>
           <p className="text-xs text-gray-500 mt-2">
-            Ejemplo: con 3 días y máximo 2, un lead que no responde recibe un mensaje a los 3 días y otro a los 6. Si vuelve a escribir, la
+            Por WhatsApp API sale la plantilla de marketing; por el WhatsApp de ventas sale como mensaje normal (sin botones). Ejemplo: con 3 días y máximo 2, un lead que no responde recibe un mensaje a los 3 días y otro a los 6. Si vuelve a escribir, la
             cuenta se reinicia.
           </p>
         </div>
