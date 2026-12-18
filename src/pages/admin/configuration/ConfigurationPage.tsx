@@ -50,6 +50,7 @@ export const ConfigurationPage = () => {
       facebookProfile: '',
       instagramProfile: '',
       youtubeProfile: '',
+      tiktokProfile: '',
       whatsappLink: ''
     }
   });
@@ -131,7 +132,7 @@ export const ConfigurationPage = () => {
     const cleaned = { ...data };
     
     // Limpiar campos de URL que estén vacíos
-    const urlFields = ['email', 'facebookProfile', 'instagramProfile', 'youtubeProfile', 'whatsappLink'];
+    const urlFields = ['email', 'facebookProfile', 'instagramProfile', 'youtubeProfile', 'tiktokProfile', 'whatsappLink'];
     urlFields.forEach(field => {
       if (cleaned[field] === '') {
         delete cleaned[field];
@@ -145,7 +146,7 @@ export const ConfigurationPage = () => {
   const filterAllowedFields = (data: any) => {
     const allowedFields = [
       'companyName', 'businessName', 'ruc', 'phone', 'email',
-      'facebookProfile', 'instagramProfile', 'youtubeProfile', 'whatsappLink'
+      'facebookProfile', 'instagramProfile', 'youtubeProfile', 'tiktokProfile', 'whatsappLink'
     ];
     
     const filtered: any = {};
@@ -409,6 +410,19 @@ export const ConfigurationPage = () => {
                 {...register('youtubeProfile')}
                 className="w-full pl-10 p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
                 placeholder="https://youtube.com/empresa"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">TikTok (URL)</label>
+            <div className="relative">
+              <Globe className="absolute left-3 top-2.5 text-gray-400" size={18} />
+              <input
+                type="url"
+                {...register('tiktokProfile')}
+                className="w-full pl-10 p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                placeholder="https://tiktok.com/@empresa"
               />
             </div>
           </div>
