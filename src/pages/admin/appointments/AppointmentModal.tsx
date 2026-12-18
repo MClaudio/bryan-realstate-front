@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { BellRing, CalendarClock, CloudOff, ExternalLink, MapPin, Search, Trash2, User, X } from 'lucide-react';
-import api, { humanizeAxiosError } from '../../../services/api';
+import api, { humanizeAxiosError, safeHttpUrl } from '../../../services/api';
 import { useAuth } from '../../../context/AuthContext';
 import { alertConfirm, alertError, toastError, toastSuccess } from '../../../utils/alerts';
 import {
@@ -246,7 +246,7 @@ export default function AppointmentModal({ mode, preset, advisors, canEdit, canD
                         <p className="font-medium">{appt.property.code} · {appt.property.city?.name ?? ''}</p>
                         <p className="text-gray-600">{appt.property.address}</p>
                         {appt.property.locationUrl && (
-                          <a href={appt.property.locationUrl} target="_blank" rel="noreferrer" className="text-blue-600 hover:underline inline-flex items-center gap-1">
+                          <a href={safeHttpUrl(appt.property.locationUrl)} target="_blank" rel="noreferrer" className="text-blue-600 hover:underline inline-flex items-center gap-1">
                             <MapPin size={13} /> Ver en Maps
                           </a>
                         )}
@@ -269,10 +269,11 @@ export default function AppointmentModal({ mode, preset, advisors, canEdit, canD
                 <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-600">
                   {appt.confirmedAt && <span className="text-blue-700">✓ Confirmada por el cliente</span>}
                   {appt.rescheduleRequestedAt && appt.status !== 'CANCELADA' && <span className="text-amber-700 font-medium">El cliente pide reprogramar</span>}
-                  {(appt.reminder24hAt || appt.reminder2hAt) && (
-                    <span title="Recordatorios al cliente por WhatsApp">
+                  {appt.reminderAt && (
+                    <span title="Recordatorio al cliente por WhatsApp">
                       <BellRing size={11} className="inline mr-1" />
-                      Cliente: {[appt.reminder24hAt && '24 h', appt.reminder2hAt && '2 h'].filter(Boolean).join(' · ')}
+                      Cliente: recordatorio enviado {new Date(appt.reminderAt).toLocaleTimeString('es-EC', { hour: '2-digit', minute: '2-digit' })}
+                      {appt.reminderVia ? ` por ${{ ASESOR: 'WhatsApp de ventas', EMPRESA: 'WhatsApp API', ADMIN: 'Polo' }[appt.reminderVia]}` : ''}
                     </span>
                   )}
                   {appt.reminderError && <span className="text-red-600" title={appt.reminderError}>Recordatorio al cliente no enviado</span>}

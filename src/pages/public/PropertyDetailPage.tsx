@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
-import api, { resolveFileUrl } from '../../services/api'
+import api, { resolveFileUrl, safeHttpUrl } from '../../services/api'
 import { PROPERTY_TYPE_LABELS, ZONE_LABELS } from '../../utils/propertyEnums'
 import { MapPin, Building, ArrowLeft, ChevronLeft, ChevronRight, Instagram, Youtube, Facebook } from 'lucide-react'
 
@@ -181,7 +181,7 @@ export const PropertyDetailPage = () => {
               property.locationUrl && (
                 <div className="mt-4">
                   <h3 className="text-lg font-medium mb-2">Mapa</h3>
-                  <a href={property.locationUrl} target="_blank" rel="noreferrer" className="text-blue-600 hover:underline">Ver en Google Maps</a>
+                  <a href={safeHttpUrl(property.locationUrl)} target="_blank" rel="noreferrer" className="text-blue-600 hover:underline">Ver en Google Maps</a>
                 </div>
               )
             )}
