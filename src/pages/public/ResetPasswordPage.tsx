@@ -109,12 +109,12 @@ export const ResetPasswordPage = () => {
                   className={`block w-full pl-10 pr-10 py-3 border ${
                     errors.password ? 'border-red-300 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 focus:ring-blue-500 focus:border-blue-500'
                   } rounded-xl text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 transition-colors`}
-                  placeholder="Mínimo 6 caracteres"
+                  placeholder="Mínimo 10 caracteres"
                   {...register('password', {
                     required: 'La contraseña es requerida',
                     minLength: {
-                      value: 6,
-                      message: 'La contraseña debe tener al menos 6 caracteres'
+                      value: 10,
+                      message: 'La contraseña debe tener al menos 10 caracteres'
                     }
                   })}
                 />

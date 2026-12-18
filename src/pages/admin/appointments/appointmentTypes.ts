@@ -16,8 +16,8 @@ export interface Appointment {
   googleSyncError: string | null;
   createdBy: string;
   notes: string | null;
-  reminder24hAt: string | null;
-  reminder2hAt: string | null;
+  reminderAt: string | null;
+  reminderVia: 'ADMIN' | 'EMPRESA' | 'ASESOR' | null;
   reminderError: string | null;
   confirmedAt: string | null;
   rescheduleRequestedAt: string | null;

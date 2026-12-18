@@ -35,8 +35,9 @@ interface AgentSettings {
   alertsSendHours: DayRanges | null;
   alertsTemplateName: string | null;
   remindersEnabled: boolean;
-  reminder24h: boolean;
-  reminder2h: boolean;
+  reminderMinutesBefore: number;
+  reminderWhatsappLine: 'EMPRESA' | 'ASESOR' | null;
+  reminderOtherChannelsLine: 'EMPRESA' | 'ASESOR' | null;
   reminderTemplateName: string | null;
   followupsEnabled: boolean;
   followupAfterDays: number;
@@ -231,8 +232,9 @@ export default function AgentSettingsSection({ view }: { view: AgentView }) {
         alertsSendHours: sendHours,
         alertsTemplateName: settings.alertsTemplateName?.trim() || null,
         remindersEnabled: settings.remindersEnabled,
-        reminder24h: settings.reminder24h,
-        reminder2h: settings.reminder2h,
+        reminderMinutesBefore: Number(settings.reminderMinutesBefore) || 60,
+        reminderWhatsappLine: settings.reminderWhatsappLine || null,
+        reminderOtherChannelsLine: settings.reminderOtherChannelsLine || null,
         reminderTemplateName: settings.reminderTemplateName?.trim() || null,
         followupsEnabled: settings.followupsEnabled,
         followupAfterDays: Number(settings.followupAfterDays),
@@ -552,36 +554,54 @@ export default function AgentSettingsSection({ view }: { view: AgentView }) {
             <AlarmClock size={20} /> Recordatorios de visitas
           </h3>
           <p className="text-xs text-gray-500 mb-4">
-            Se envían por el WhatsApp de la empresa (Cloud API) con una plantilla de utilidad aprobada por Meta, de 07:00 a 21:00 y
-            respetando las restricciones de contacto del cliente. Si no hay una hora permitida antes de la visita, ese recordatorio no se
-            envía. El cliente puede tocar "Confirmo asistencia" o "Necesito reprogramar" y se avisa al asesor.
+            Un solo recordatorio, unos minutos antes de la visita, con el enlace de Google Maps de la propiedad. Sale por el mismo WhatsApp
+            por el que el cliente agendó: si agendó con el número del asesor se envía como mensaje normal desde ese número; si agendó por
+            el WhatsApp de la empresa (Cloud API) se envía con una plantilla aprobada por Meta, con los botones "Confirmo asistencia" y
+            "Necesito reprogramar". Se respetan las restricciones de contacto del cliente y no se envía si la cita se agendó dentro de ese
+            lapso.
           </p>
-          <label className="flex items-start gap-3 p-3 border rounded-lg bg-gray-50 mb-3">
+          <label className="flex items-start gap-3 p-3 border rounded-lg bg-gray-50 mb-4">
             <input type="checkbox" className="mt-1" checked={settings.remindersEnabled} disabled={!canEdit} onChange={(e) => patch({ remindersEnabled: e.target.checked })} />
             <span>
               <span className="block text-sm font-medium text-gray-800">Enviar recordatorios de visitas</span>
-              <span className="block text-xs text-gray-600">Actívalo cuando Meta haya aprobado la plantilla.</span>
+              <span className="block text-xs text-gray-600">Para el WhatsApp de la empresa, actívalo cuando Meta haya aprobado la plantilla.</span>
             </span>
           </label>
-          <div className="flex flex-wrap gap-6 text-sm mb-4 pl-1">
-            <label className="flex items-center gap-2">
-              <input type="checkbox" checked={settings.reminder24h} disabled={!canEdit} onChange={(e) => patch({ reminder24h: e.target.checked })} />
-              24 horas antes <span className="text-xs text-gray-500">(si se agendó con más de 20 h)</span>
-            </label>
-            <label className="flex items-center gap-2">
-              <input type="checkbox" checked={settings.reminder2h} disabled={!canEdit} onChange={(e) => patch({ reminder2h: e.target.checked })} />
-              2 horas antes <span className="text-xs text-gray-500">(entre 3 h y 1 h antes)</span>
-            </label>
-          </div>
-          <div className="max-w-sm">
-            <label className="block text-xs font-medium text-gray-600 mb-1">Nombre de la plantilla en Meta</label>
-            <input
-              className={input}
-              value={settings.reminderTemplateName ?? ''}
-              placeholder="recordatorio_visita"
-              disabled={!canEdit}
-              onChange={(e) => patch({ reminderTemplateName: e.target.value })}
-            />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-3xl">
+            <div>
+              <label className="block text-xs font-medium text-gray-600 mb-1">Minutos antes de la visita</label>
+              <input type="number" min={15} max={1440} className={input} value={settings.reminderMinutesBefore} disabled={!canEdit}
+                onChange={(e) => patch({ reminderMinutesBefore: Number(e.target.value) })} />
+              <p className="text-xs text-gray-500 mt-1">Entre 15 y 1440 (por defecto 60).</p>
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-gray-600 mb-1">Si agendó por WhatsApp</label>
+              <select className={input} value={settings.reminderWhatsappLine ?? ''} disabled={!canEdit}
+                onChange={(e) => patch({ reminderWhatsappLine: (e.target.value || null) as AgentSettings['reminderWhatsappLine'] })}>
+                <option value="">La misma línea por la que escribió</option>
+                <option value="ASESOR">Siempre WhatsApp de ventas (asesor)</option>
+                <option value="EMPRESA">Siempre WhatsApp API (empresa)</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-gray-600 mb-1">Si agendó por Messenger o Instagram</label>
+              <select className={input} value={settings.reminderOtherChannelsLine ?? ''} disabled={!canEdit}
+                onChange={(e) => patch({ reminderOtherChannelsLine: (e.target.value || null) as AgentSettings['reminderOtherChannelsLine'] })}>
+                <option value="">Desactivado (no enviar)</option>
+                <option value="ASESOR">WhatsApp de ventas (asesor)</option>
+                <option value="EMPRESA">WhatsApp API (empresa)</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-gray-600 mb-1">Plantilla en Meta (WhatsApp API)</label>
+              <input
+                className={input}
+                value={settings.reminderTemplateName ?? ''}
+                placeholder="recordatorio_visita_ubicacion"
+                disabled={!canEdit}
+                onChange={(e) => patch({ reminderTemplateName: e.target.value })}
+              />
+            </div>
           </div>
         </div>
 

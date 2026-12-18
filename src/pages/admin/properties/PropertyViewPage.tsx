@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useParams, Link, useLocation, useNavigate } from 'react-router-dom';
-import api from '../../../services/api';
+import api, { safeHttpUrl } from '../../../services/api';
 import { ArrowLeft, MapPin, ChevronLeft, ChevronRight, Download, BadgePercent, X, Heart, ImageIcon, ListChecks, Copy, FileText, Pencil } from 'lucide-react';
 import { toastError, toastSuccess } from '../../../utils/alerts';
 import { Can } from '../../../components/common/Can';
@@ -686,7 +686,7 @@ export const PropertyViewPage = () => {
               property.locationUrl && (
                 <div className="mt-4">
                   <h3 className="text-lg font-medium mb-2">Mapa</h3>
-                  <a href={property.locationUrl} target="_blank" rel="noreferrer" className="text-blue-600 hover:underline">Ver en Google Maps</a>
+                  <a href={safeHttpUrl(property.locationUrl)} target="_blank" rel="noreferrer" className="text-blue-600 hover:underline">Ver en Google Maps</a>
                 </div>
               )
             )}
