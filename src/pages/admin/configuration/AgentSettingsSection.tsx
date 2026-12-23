@@ -617,7 +617,7 @@ export default function AgentSettingsSection({ view }: { view: AgentView }) {
           <p className="text-xs text-gray-500 mb-4">
             A los leads <strong>Interesados</strong> que dejaron de responder se les escribe con una plantilla de marketing ("¿Te sigue
             interesando…?"), en el horario de envío de los avisos y respetando sus restricciones. No se envía si tienen una visita
-            agendada, si pidieron no recibir avisos o si el bot está pausado (en ese caso se avisa al asesor). Se pausa sola si Meta baja la
+            agendada, si pidieron no recibir avisos, si el bot está pausado o si un asesor les debe una respuesta (en estos dos casos se avisa al asesor). Se pausa sola si Meta baja la
             calidad del número.
           </p>
           <label className="flex items-start gap-3 p-3 border rounded-lg bg-gray-50 mb-4">
