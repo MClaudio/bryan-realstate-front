@@ -66,6 +66,7 @@ const TOPICS: Record<string, string> = {
   visitas: 'Visitas',
   otros: 'Otros',
 };
+
 /** Mensajes de ejemplo: uno por párrafo, separados por una línea en blanco. */
 const splitExamples = (text: string) => text.split(/\n\s*\n/).map((m) => m.replace(/\s+/g, ' ').trim()).filter(Boolean);
 const EXAMPLE_PROBLEMS: [RegExp, string][] = [
@@ -685,7 +686,8 @@ export default function AgentSettingsSection({ view }: { view: AgentView }) {
           <BookOpen size={20} /> Información de la empresa para el agente
         </h3>
         <p className="text-xs text-gray-500 mb-3">
-          Esto es lo único que el agente puede decir sobre la empresa. Si algo no está aquí, no lo dice.
+          Aquí va lo que el agente puede decir sobre la empresa. La dirección, el horario de oficina y el teléfono se editan en
+          "Contacto y redes"; el horario de visitas y los feriados, en "Agenda de visitas". Lo que no esté cargado, no lo dice.
         </p>
         <div className="space-y-2 mb-4">
           {faq.length === 0 && <p className="text-sm text-gray-500">Todavía no hay información cargada.</p>}
