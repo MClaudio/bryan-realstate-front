@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useState, type DragEvent } from 'react';
-import { Link } from 'react-router-dom';
+import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type KeyboardEvent } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { AlertTriangle, Download, LayoutGrid, List, Magnet, RefreshCw, Trash2 } from 'lucide-react';
 import Swal from 'sweetalert2';
 import api, { humanizeAxiosError } from '../../../services/api';
@@ -18,6 +18,7 @@ import {
   type LeadStage,
 } from '../../../utils/leadLabels';
 import { confirmAndDeleteLead } from './deleteLead';
+import HumanQueueSection, { type HumanQueue } from './HumanQueueSection';
 
 export interface LeadListItem {
   id: string;
@@ -42,12 +43,14 @@ interface UserOption {
   lastName: string;
 }
 
+const QUEUE_REFRESH_MS = 60_000;
+
 const showError = (error: unknown) => {
   const { title, message } = humanizeAxiosError(error);
   toastError(message ? `${title}: ${message}` : title);
 };
 
-/** Módulo Leads: embudo en kanban (arrastrar para cambiar de etapa) o en tabla. */
+/** Módulo Leads: embudo (kanban o tabla) y los chats que lleva un asesor. */
 export default function LeadsPage() {
   const { can } = useAuth();
   const canEdit = can('leads', 'edit');
@@ -66,6 +69,12 @@ export default function LeadsPage() {
   const [unattended, setUnattended] = useState(false);
   const [showClosed, setShowClosed] = useState(false);
   const [dragId, setDragId] = useState<string | null>(null);
+  // La pestaña va en la URL para poder volver a ella desde el detalle de un lead.
+  const [search, setSearch] = useSearchParams();
+  const tab = search.get('vista') === 'asesor' ? 'asesor' : 'embudo';
+  const [queue, setQueue] = useState<HumanQueue | null>(null);
+  const [queueError, setQueueError] = useState<string | null>(null);
+  const queueRequest = useRef(0);
 
   const params = useMemo(
     () => ({
@@ -77,6 +86,27 @@ export default function LeadsPage() {
     }),
     [q, source, assigned, unattended],
   );
+
+  const queueParams = useMemo(
+    () => ({
+      ...(q.trim() ? { q: q.trim() } : {}),
+      ...(source ? { source } : {}),
+      ...(assigned ? { assignedUserId: assigned } : {}),
+    }),
+    [q, source, assigned],
+  );
+
+  const loadQueue = useCallback(async () => {
+    const request = ++queueRequest.current;
+    try {
+      const { data } = await api.get<HumanQueue>('/leads/human-queue', { params: queueParams, _silent: true } as never);
+      if (request !== queueRequest.current) return; // llegó tarde: ya hay otra búsqueda en curso
+      setQueue(data);
+      setQueueError(null);
+    } catch (error) {
+      if (request === queueRequest.current) setQueueError(humanizeAxiosError(error).message || 'Revisa tu conexión.');
+    }
+  }, [queueParams]);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -95,6 +125,23 @@ export default function LeadsPage() {
     const t = setTimeout(load, 250);
     return () => clearTimeout(t);
   }, [load]);
+
+  // El contador de pendientes se mantiene al día en las dos pestañas, solo con la pantalla visible.
+  useEffect(() => {
+    const refresh = () => {
+      if (document.visibilityState === 'visible') loadQueue();
+    };
+    const first = setTimeout(loadQueue, 250);
+    const every = setInterval(refresh, QUEUE_REFRESH_MS);
+    document.addEventListener('visibilitychange', refresh);
+    window.addEventListener('app:notification', refresh);
+    return () => {
+      clearTimeout(first);
+      clearInterval(every);
+      document.removeEventListener('visibilitychange', refresh);
+      window.removeEventListener('app:notification', refresh);
+    };
+  }, [loadQueue]);
 
   useEffect(() => {
     api.get('/users', { _silent: true } as never).then(({ data }) => setUsers(data)).catch(() => setUsers([]));
@@ -163,6 +210,25 @@ export default function LeadsPage() {
     if (lead && canEdit) moveTo(lead, stage);
   };
 
+  const selectTab = (next: 'embudo' | 'asesor') => setSearch(next === 'asesor' ? { vista: 'asesor' } : {}, { replace: true });
+  const onTabKey = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    const next = tab === 'asesor' ? 'embudo' : 'asesor';
+    selectTab(next);
+    document.getElementById(`leads-tab-${next}`)?.focus();
+  };
+  const tabProps = (key: 'embudo' | 'asesor') => ({
+    type: 'button' as const,
+    role: 'tab',
+    id: `leads-tab-${key}`,
+    'aria-selected': tab === key,
+    'aria-controls': 'leads-panel',
+    tabIndex: tab === key ? 0 : -1,
+    onClick: () => selectTab(key),
+    className: `px-4 py-2 -mb-px border-b-2 text-sm font-medium flex items-center gap-2 ${tab === key ? 'border-blue-600! text-blue-700' : 'border-transparent! text-gray-600 hover:text-gray-800'}`,
+  });
+
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
@@ -171,22 +237,35 @@ export default function LeadsPage() {
           <p className="text-sm text-gray-500">{total} leads · comentarios, WhatsApp, Messenger, Instagram y TikTok</p>
         </div>
         <div className="flex gap-2">
-          <button type="button" onClick={load} className="border border-gray-300 px-3 py-2 rounded-lg text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-1">
+          <button type="button" onClick={() => { load(); loadQueue(); }} className="border border-gray-300 px-3 py-2 rounded-lg text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-1">
             <RefreshCw size={16} /> Actualizar
           </button>
-          <Can module="leads" action="download">
+          {tab === 'embudo' && <Can module="leads" action="download">
             <button type="button" onClick={exportCsv} className="border border-gray-300 px-3 py-2 rounded-lg text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-1">
               <Download size={16} /> Exportar CSV
             </button>
-          </Can>
-          <div className="flex border border-gray-300 rounded-lg overflow-hidden">
+          </Can>}
+          {tab === 'embudo' && <div className="flex border border-gray-300 rounded-lg overflow-hidden">
             <button type="button" aria-label="Vista kanban" onClick={() => setView('board')} className={`px-3 py-2 ${view === 'board' ? 'bg-blue-600 text-white' : 'text-gray-600 hover:bg-gray-50'}`}><LayoutGrid size={16} /></button>
             <button type="button" aria-label="Vista tabla" onClick={() => setView('table')} className={`px-3 py-2 ${view === 'table' ? 'bg-blue-600 text-white' : 'text-gray-600 hover:bg-gray-50'}`}><List size={16} /></button>
-          </div>
+          </div>}
         </div>
       </div>
 
-      {unattendedCount > 0 && !unattended && (
+      <div role="tablist" aria-label="Vistas de leads" onKeyDown={onTabKey} className="flex border-b border-gray-200 mb-4">
+        <button {...tabProps('embudo')}>Embudo</button>
+        <button {...tabProps('asesor')}>
+          Con asesor
+          {queue && queue.pendingCount > 0 && (
+            <span className="min-w-5 px-1.5 py-0.5 rounded-full bg-red-600 text-white text-xs text-center">
+              {queue.pendingCount}<span className="sr-only"> pendientes de contestar</span>
+            </span>
+          )}
+        </button>
+      </div>
+
+      <div role="tabpanel" id="leads-panel" aria-labelledby={`leads-tab-${tab}`}>
+      {tab === 'embudo' && unattendedCount > 0 && !unattended && (
         <button type="button" onClick={() => setUnattended(true)} className="w-full mb-4 flex items-center gap-2 p-3 rounded-lg bg-red-50 border border-red-200 text-red-800 text-sm text-left">
           <AlertTriangle size={18} /> {unattendedCount} lead(s) llevan más de 2 horas sin respuesta. Ver solo esos.
         </button>
@@ -203,17 +282,21 @@ export default function LeadsPage() {
           <option value="none">Sin asignar</option>
           {users.map((u) => <option key={u.id} value={u.id}>{u.firstName} {u.lastName}</option>)}
         </select>
-        <label className="flex items-center gap-2 text-sm text-gray-700">
-          <input type="checkbox" checked={unattended} onChange={(e) => setUnattended(e.target.checked)} /> Sin atender (+2 h)
-        </label>
-        {view === 'board' && (
+        {tab === 'embudo' && (
+          <label className="flex items-center gap-2 text-sm text-gray-700">
+            <input type="checkbox" checked={unattended} onChange={(e) => setUnattended(e.target.checked)} /> Sin atender (+2 h)
+          </label>
+        )}
+        {tab === 'embudo' && view === 'board' && (
           <label className="flex items-center gap-2 text-sm text-gray-700">
             <input type="checkbox" checked={showClosed} onChange={(e) => setShowClosed(e.target.checked)} /> Mostrar ganados y perdidos
           </label>
         )}
       </div>
 
-      {loading && items.length === 0 ? (
+      {tab === 'asesor' ? (
+        <HumanQueueSection data={queue} error={queueError} hasFilters={Object.keys(queueParams).length > 0} onRetry={loadQueue} />
+      ) : loading && items.length === 0 ? (
         <p className="text-sm text-gray-500">Cargando…</p>
       ) : view === 'board' ? (
         <div className="flex gap-3 overflow-x-auto pb-4">
@@ -309,6 +392,7 @@ export default function LeadsPage() {
           </table>
         </div>
       )}
+      </div>
     </div>
   );
 }

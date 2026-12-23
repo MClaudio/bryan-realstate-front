@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Bot, CalendarCheck, CalendarPlus, ExternalLink, MessageSquare, Pencil, Trash2, UserPlus } from 'lucide-react';
 import Swal from 'sweetalert2';
 import api, { humanizeAxiosError } from '../../../services/api';
@@ -102,7 +102,7 @@ const EVENT_LABEL: Record<string, string> = {
   dato_capturado: 'Datos captados por el asistente',
   cliente_creado: 'Convertido en cliente',
   cita: 'Cita',
-  traspaso: 'Pasado a un asesor',
+  traspaso: 'Aviso al asesor',
   etapa: 'Cambio de etapa',
   asignacion: 'Asignación',
   propiedad: 'Propiedad de interés',
@@ -124,6 +124,12 @@ const SKIP_LABEL: Record<string, string> = {
   sin_telefono: 'sin teléfono',
   blacklist: 'lista negra',
 };
+/** Pausas que no hizo el equipo desde "Pausar asistente". */
+const PAUSE_REASON: Record<string, string> = {
+  asesor_chatwoot: 'Un asesor respondió desde Chatwoot',
+  asesor_whatsapp: 'Un asesor respondió desde WhatsApp',
+  etiqueta_humano: 'Etiqueta «humano» en Chatwoot',
+};
 const FOLLOWUP_ANSWER: Record<string, string> = {
   interesado: 'Sí, cuéntame más',
   no_me_interesa: 'Ya no me interesa',
@@ -144,7 +150,8 @@ const showError = (error: unknown) => {
 const describeEvent = (e: LeadDetail['events'][number]): string => {
   const d = e.detail ?? {};
   if (e.type === 'etapa') return `${STAGE_LABEL[d.de as LeadStage] ?? d.de} → ${STAGE_LABEL[d.a as LeadStage] ?? d.a}${d.motivo ? ` (${d.motivo})` : ''}`;
-  if (e.type === 'traspaso') return String(d.motivo ?? '');
+  if (e.type === 'traspaso') return `${String(d.motivo ?? '')}${d.sinRespuesta ? ' (pendiente de responder)' : ''}`;
+  if (e.type === 'bot_pausado') return PAUSE_REASON[String(d.motivo ?? '')] ?? '';
   if (e.type === 'comentario') return `"${String(d.comentario ?? '').slice(0, 80)}"`;
   if (e.type === 'dato_capturado') return `Campos: ${(d.campos as string[] | undefined)?.join(', ') ?? ''}`;
   if (e.type === 'cita' && d.eliminada) return `Eliminada${d.startsAt ? ` (era el ${formatDateTime(String(d.startsAt))})` : ''}`;
@@ -170,6 +177,8 @@ const describeEvent = (e: LeadDetail['events'][number]): string => {
 
 export default function LeadDetailPage() {
   const { id } = useParams();
+  // Vuelve a la pestaña de Leads desde la que se abrió.
+  const backTo = (useLocation().state as { from?: string } | null)?.from ?? '/admin/leads';
   const { can } = useAuth();
   const canEdit = can('leads', 'edit');
   const canDelete = can('leads', 'delete');
@@ -281,7 +290,7 @@ export default function LeadDetailPage() {
   };
 
   const remove = async () => {
-    if (await confirmAndDeleteLead(lead)) navigate('/admin/leads', { replace: true });
+    if (await confirmAndDeleteLead(lead)) navigate(backTo, { replace: true });
   };
 
   const convMessages = messages.filter((m) => !activeConv || m.conversationId === activeConv);
@@ -295,7 +304,7 @@ export default function LeadDetailPage() {
 
   return (
     <div>
-      <Link to="/admin/leads" className="text-sm text-blue-600 hover:underline flex items-center gap-1 mb-3"><ArrowLeft size={16} /> Leads</Link>
+      <Link to={backTo} className="text-sm text-blue-600 hover:underline flex items-center gap-1 mb-3"><ArrowLeft size={16} /> Leads</Link>
 
       {/* Encabezado */}
       <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-5 mb-4 flex flex-wrap gap-4 items-start justify-between">
@@ -324,7 +333,7 @@ export default function LeadDetailPage() {
           </div>
           {canEdit && (
             <button type="button" onClick={() => patch({ botPaused: !botPaused }, botPaused ? 'Asistente reactivado' : 'Asistente pausado')}
-              title={botPaused ? 'El asistente no responde en este lead (lo pausó el equipo o un asesor respondió). Pulsa para reactivarlo.' : 'Pausa al asistente en este lead'}
+              title={botPaused ? 'El asistente no responde en este lead (un asesor respondió o el equipo lo pausó: el motivo está en el historial). Pulsa para reactivarlo.' : 'Pausa al asistente en este lead'}
               className={`text-sm px-3 py-1.5 rounded border flex items-center gap-1 ${botPaused ? 'border-yellow-300 bg-yellow-50 text-yellow-800' : 'border-gray-300 text-gray-700'}`}>
               <Bot size={16} /> {botPaused ? 'Asistente pausado (reactivar)' : 'Pausar asistente'}
             </button>
