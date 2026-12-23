@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
 import { Can } from '../../../components/common/Can';
 import { useForm } from 'react-hook-form';
-import api, { resolveFileUrl } from '../../../services/api';
-import { Save, Building, Phone, Mail, Globe, Upload, Share2, MessageCircle, Bot, CalendarClock, BellRing, AlarmClock, BookOpen, ShieldAlert, PlugZap, KeyRound, type LucideIcon } from 'lucide-react';
+import api, { humanizeAxiosError, resolveFileUrl } from '../../../services/api';
+import { Save, Building, Phone, Mail, Globe, Upload, Share2, MessageCircle, Bot, CalendarClock, BellRing, AlarmClock, BookOpen, ShieldAlert, PlugZap, KeyRound, MapPin, Clock, type LucideIcon } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import { alertError, alertConfirm, toastSuccess, toastError } from '../../../utils/alerts';
 import WhatsappLinesSection from './WhatsappLinesSection';
@@ -28,6 +28,13 @@ const CONFIG_TABS: { id: ConfigTab; label: string; shortLabel: string; icon: Luc
 ];
 const AGENT_TABS: ConfigTab[] = ['agent', 'schedule', 'alerts', 'outreach', 'faq', 'audit'];
 
+/** Datos de la oficina que el agente IA puede decir. Se guardan en /agent-settings, no en /configuration. */
+const OFFICE_FIELDS = [
+  { key: 'officeAddress', label: 'Dirección', placeholder: 'Calles y cantón', icon: MapPin, rules: { maxLength: { value: 300, message: 'Máximo 300 caracteres' } } },
+  { key: 'officeMapsUrl', label: 'Google Maps', placeholder: 'https://maps.app.goo.gl/…', icon: Globe, rules: { pattern: { value: /^\s*https?:\/\/[^\s/]+\.\S+\s*$/i, message: 'Pega el enlace completo, con https://' } } },
+  { key: 'officeHours', label: 'Horario de oficina', placeholder: 'de 8:30 de la mañana a 5:30 de la tarde', icon: Clock, rules: { maxLength: { value: 200, message: 'Máximo 200 caracteres' } } },
+] as const;
+
 export const ConfigurationPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const tabParam = searchParams.get('tab') as ConfigTab | null;
@@ -39,6 +46,8 @@ export const ConfigurationPage = () => {
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [logoPreview, setLogoPreview] = useState<string | null>(null);
   const [currentLogoId, setCurrentLogoId] = useState<string | null>(null);
+  // Sin los datos cargados no se muestran ni se envían: guardarlos vacíos borraría los existentes.
+  const [officeLoaded, setOfficeLoaded] = useState(false);
   
   const { register, handleSubmit, reset, formState: { errors } } = useForm({
     defaultValues: {
@@ -51,7 +60,10 @@ export const ConfigurationPage = () => {
       instagramProfile: '',
       youtubeProfile: '',
       tiktokProfile: '',
-      whatsappLink: ''
+      whatsappLink: '',
+      officeAddress: '',
+      officeMapsUrl: '',
+      officeHours: ''
     }
   });
 
@@ -61,9 +73,17 @@ export const ConfigurationPage = () => {
 
   const fetchConfiguration = async () => {
     try {
-      const response = await api.get('/configuration');
+      const [response, agentRes] = await Promise.all([
+        api.get('/configuration'),
+        api.get('/agent-settings').catch(() => null),
+      ]);
+      const agentSettings = agentRes?.data?.settings;
+      setOfficeLoaded(!!agentSettings);
+      reset({
+        ...response.data,
+        ...Object.fromEntries(OFFICE_FIELDS.map(({ key }) => [key, agentSettings?.[key] ?? ''])),
+      });
       if (response.data) {
-        reset(response.data);
         if (response.data.logo) {
           setLogoPreview(resolveFileUrl(response.data.logo));
           setCurrentLogoId(response.data.logo.id);
@@ -189,6 +209,18 @@ export const ConfigurationPage = () => {
       } catch (error) {
         // Si falla, crear nuevo
         await api.post('/configuration', configData);
+      }
+
+      if (officeLoaded) {
+        try {
+          await api.patch(
+            '/agent-settings',
+            Object.fromEntries(OFFICE_FIELDS.map(({ key }) => [key, data[key]?.trim() || null])),
+          );
+        } catch (error) {
+          const { title, message } = humanizeAxiosError(error);
+          throw new Error(`No se guardaron los datos de la oficina (el resto sí). ${message || title}`);
+        }
       }
       
       toastSuccess('Configuración guardada exitosamente');
@@ -370,6 +402,30 @@ export const ConfigurationPage = () => {
               />
             </div>
           </div>
+
+          {officeLoaded && (
+            <>
+              <div className="md:col-span-2">
+                <h3 className="text-lg font-semibold text-gray-800 mb-4 pb-2 border-b mt-4">Oficina y contacto</h3>
+              </div>
+              {OFFICE_FIELDS.map(({ key, label, placeholder, icon: Icon, rules }) => (
+                <div key={key}>
+                  <label htmlFor={key} className="block text-sm font-medium text-gray-700 mb-1">{label}</label>
+                  <div className="relative">
+                    <Icon className="absolute left-3 top-2.5 text-gray-400" size={18} />
+                    <input
+                      id={key}
+                      type="text"
+                      {...register(key, rules)}
+                      className="w-full pl-10 p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                      placeholder={placeholder}
+                    />
+                  </div>
+                  {errors[key] && <span className="text-red-500 text-xs mt-1 block">{errors[key]?.message as string}</span>}
+                </div>
+              ))}
+            </>
+          )}
 
           <div className="md:col-span-2">
             <h3 className="text-lg font-semibold text-gray-800 mb-4 pb-2 border-b mt-4">Redes Sociales</h3>
