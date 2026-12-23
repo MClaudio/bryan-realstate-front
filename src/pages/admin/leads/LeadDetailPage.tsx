@@ -95,6 +95,8 @@ const EVENT_LABEL: Record<string, string> = {
   respuesta_tiktok: 'Respuesta en TikTok',
   respuesta_tiktok_fallida: 'Respuesta en TikTok fallida',
   palabra_clave: 'Palabra clave detectada',
+  publicacion_compartida: 'Compartió una publicación',
+  publicacion_comentada: 'Propiedad tomada de su comentario',
   palabra_clave_ambigua: 'Palabra clave ambigua',
   enlace_ref: 'Unido por código de referencia',
   dato_capturado: 'Datos captados por el asistente',
