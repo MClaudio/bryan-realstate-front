@@ -11,6 +11,12 @@ import {
   type LeadStage,
 } from '../../../utils/leadLabels';
 
+/** Más de 2 h quieto: el cliente espera respuesta, o ya se le respondió y no volvió a escribir. */
+export interface LeadAttention {
+  kind: 'RESPONDER' | 'RETOMAR';
+  since: string;
+}
+
 export interface HumanQueueItem {
   id: string;
   refCode: string;
@@ -21,6 +27,7 @@ export interface HumanQueueItem {
   channel: LeadChannel;
   botPaused: boolean;
   waitingSince: string | null;
+  attention?: LeadAttention | null;
   clientMessage: string | null;
   lastClientAt: string | null;
   handoff: { reason: string | null; summary?: string | null; question: string | null } | null;
@@ -30,6 +37,7 @@ export interface HumanQueueItem {
 export interface HumanQueue {
   pendingCount: number;
   answeredCount: number;
+  attentionCount?: number;
   pending: HumanQueueItem[];
   answered: HumanQueueItem[];
 }
@@ -92,10 +100,11 @@ export default function HumanQueueSection({ data, error, hasFilters, onRetry }: 
 
 function QueueRow({ item }: { item: HumanQueueItem }) {
   const late = isLate(item.waitingSince);
+  const idle = item.attention?.kind === 'RETOMAR' ? item.attention : null;
   // El asistente pudo seguir conversando: la pregunta que dejó al asesor puede no ser el último mensaje.
   const question = item.handoff?.question && item.handoff.question !== item.clientMessage ? item.handoff.question : null;
   return (
-    <li className={`bg-white rounded-xl shadow-sm border p-4 text-sm flex flex-col md:flex-row md:items-center gap-3 ${late ? 'border-red-300!' : 'border-gray-200'}`}>
+    <li className={`bg-white rounded-xl shadow-sm border p-4 text-sm flex flex-col md:flex-row md:items-center gap-3 ${late ? 'border-red-300!' : idle ? 'border-orange-300!' : 'border-gray-200'}`}>
       <div className="flex-1 min-w-0 space-y-1">
         <div className="flex flex-wrap items-center gap-2">
           <Link to={`/admin/leads/${item.id}`} state={{ from: HUMAN_QUEUE_PATH }} className="font-medium text-blue-700 hover:underline break-words">{item.displayName}</Link>
@@ -119,6 +128,10 @@ function QueueRow({ item }: { item: HumanQueueItem }) {
         {item.waitingSince ? (
           <span title={`Desde ${formatDateTime(item.waitingSince)}`} className={`flex items-center gap-1 text-xs px-2 py-1 rounded ${late ? 'bg-red-100 text-red-700' : 'bg-yellow-50 text-yellow-800'}`}>
             <Clock size={13} aria-hidden /> {waitLabel(item.waitingSince)}
+          </span>
+        ) : idle ? (
+          <span title={`Último mensaje: ${formatDateTime(idle.since)}`} className="flex items-center gap-1 text-xs px-2 py-1 rounded bg-orange-100 text-orange-800">
+            <Clock size={13} aria-hidden /> Sin movimiento {timeAgo(idle.since)}: retómalo
           </span>
         ) : (
           item.lastClientAt && <span className="text-xs text-gray-500">Escribió {timeAgo(item.lastClientAt)}</span>
