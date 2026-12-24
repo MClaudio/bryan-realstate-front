@@ -24,7 +24,7 @@ export interface HumanQueueItem {
   waitingSince: string | null;
   clientMessage: string | null;
   lastClientAt: string | null;
-  handoff: { reason: string | null; question: string | null } | null;
+  handoff: { reason: string | null; summary?: string | null; question: string | null } | null;
   chatwootUrl: string | null;
 }
 
@@ -113,6 +113,7 @@ function QueueRow({ item }: { item: HumanQueueItem }) {
           <span className={`text-xs px-2 py-0.5 rounded border ${STAGE_COLOR[item.stage]}`}>{STAGE_LABEL[item.stage]}</span>
           {item.property && <span className="text-xs px-2 py-0.5 rounded bg-gray-100 text-gray-700">{item.property.code}</span>}
         </div>
+        {item.handoff?.summary && <p className="text-gray-800 break-words"><span className="font-medium">Resumen:</span> {item.handoff.summary}</p>}
         {question && <p className="text-gray-800 break-words"><span className="font-medium">Por responder:</span> «{question}»</p>}
         <p className="text-gray-700 break-words line-clamp-2">
           {item.clientMessage ? `${question ? 'Último mensaje: ' : ''}«${item.clientMessage}»` : 'Sin mensajes recientes del cliente.'}
