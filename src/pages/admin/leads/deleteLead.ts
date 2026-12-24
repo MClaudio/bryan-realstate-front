@@ -1,6 +1,6 @@
 import Swal from 'sweetalert2';
 import api, { humanizeAxiosError } from '../../../services/api';
-import { toastError, toastSuccess } from '../../../utils/alerts';
+import { alertError, toastInfo, toastSuccess } from '../../../utils/alerts';
 
 /**
  * Pide confirmación y elimina el lead (requiere permiso leads → Eliminar).
@@ -12,8 +12,9 @@ export async function confirmAndDeleteLead(lead: { id: string; displayName: stri
     // titleText (no title): el nombre viene de redes sociales y no debe interpretarse como HTML.
     titleText: `¿Eliminar el lead ${lead.displayName}?`,
     html:
-      `Se borrará el lead <b>${escapeHtml(lead.refCode)}</b> con su historial de etapas y asignaciones. ` +
-      'Los mensajes, citas y el cliente vinculado (si lo hay) se conservan. Esta acción no se puede deshacer.',
+      `Se borrará el lead <b>${escapeHtml(lead.refCode)}</b> con todas sus conversaciones y mensajes, aquí y en Chatwoot. ` +
+      'Si la persona vuelve a escribir, el asistente empezará de cero. ' +
+      'Las citas y el cliente vinculado (si lo hay) se conservan. Esta acción no se puede deshacer.',
     showCancelButton: true,
     confirmButtonText: 'Eliminar',
     cancelButtonText: 'Cancelar',
@@ -22,11 +23,15 @@ export async function confirmAndDeleteLead(lead: { id: string; displayName: stri
   });
   if (!isConfirmed) return false;
   try {
-    await api.delete(`/leads/${lead.id}`);
-    toastSuccess(`Lead ${lead.refCode} eliminado`);
+    const { data } = await api.delete<{ chatwootPending?: boolean }>(`/leads/${lead.id}`);
+    if (data?.chatwootPending) {
+      toastInfo(`Lead ${lead.refCode} eliminado`, 'La integración está apagada: borre la conversación en Chatwoot a mano.');
+    } else {
+      toastSuccess(`Lead ${lead.refCode} eliminado`);
+    }
     return true;
   } catch (error) {
-    toastError(humanizeAxiosError(error).message || 'No se pudo eliminar el lead');
+    alertError('No se pudo eliminar el lead', humanizeAxiosError(error).message);
     return false;
   }
 }

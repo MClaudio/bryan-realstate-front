@@ -129,6 +129,7 @@ const PAUSE_REASON: Record<string, string> = {
   asesor_chatwoot: 'Un asesor respondió desde Chatwoot',
   asesor_whatsapp: 'Un asesor respondió desde WhatsApp',
   etiqueta_humano: 'Etiqueta «humano» en Chatwoot',
+  quiere_vender: 'Quiere vender su propiedad: espera a un asesor',
 };
 const FOLLOWUP_ANSWER: Record<string, string> = {
   interesado: 'Sí, cuéntame más',
@@ -150,7 +151,7 @@ const showError = (error: unknown) => {
 const describeEvent = (e: LeadDetail['events'][number]): string => {
   const d = e.detail ?? {};
   if (e.type === 'etapa') return `${STAGE_LABEL[d.de as LeadStage] ?? d.de} → ${STAGE_LABEL[d.a as LeadStage] ?? d.a}${d.motivo ? ` (${d.motivo})` : ''}`;
-  if (e.type === 'traspaso') return `${String(d.motivo ?? '')}${d.sinRespuesta ? ' (pendiente de responder)' : ''}`;
+  if (e.type === 'traspaso') return `${String(d.motivo ?? '')}${d.sinRespuesta ? ' (pendiente de responder)' : ''}${d.resumen ? ` · ${String(d.resumen)}` : ''}`;
   if (e.type === 'bot_pausado') return PAUSE_REASON[String(d.motivo ?? '')] ?? '';
   if (e.type === 'comentario') return `"${String(d.comentario ?? '').slice(0, 80)}"`;
   if (e.type === 'dato_capturado') return `Campos: ${(d.campos as string[] | undefined)?.join(', ') ?? ''}`;
