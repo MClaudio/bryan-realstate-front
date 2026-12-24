@@ -115,6 +115,7 @@ const EVENT_LABEL: Record<string, string> = {
   seguimiento_fallido: 'Seguimiento fallido',
   seguimiento_asesor: 'Lead frío: aviso al asesor',
   seguimiento_respuesta: 'Respuesta al seguimiento',
+  alerta_sin_atender: 'Más de 2 h sin atender: aviso al asesor',
   seguimiento_asesor_manual: 'Seguimiento del asesor',
 };
 
@@ -172,6 +173,9 @@ const describeEvent = (e: LeadDetail['events'][number]): string => {
   if (e.type === 'seguimiento') return `N.º ${String(d.numero ?? 1)}${d.texto ? ` · ${String(d.texto).slice(0, 90)}…` : ''}`;
   if (e.type === 'seguimiento_fallido') return String(d.error ?? '');
   if (e.type === 'seguimiento_asesor') return `Sin actividad hace ${String(d.dias ?? '?')} días`;
+  if (e.type === 'alerta_sin_atender') {
+    return `${d.tipo === 'RETOMAR' ? 'Sin movimiento' : 'El cliente espera respuesta'}${d.desde ? ` desde ${formatDateTime(String(d.desde))}` : ''}`;
+  }
   if (e.type === 'seguimiento_respuesta') return FOLLOWUP_ANSWER[String(d.respuesta)] ?? String(d.respuesta ?? '');
   if (e.type === 'enlace_ref') return String(d.ref ?? '');
   if (e.type === 'propiedad' || e.type === 'propiedad_interes') {
