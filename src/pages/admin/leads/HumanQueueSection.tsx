@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Clock, ExternalLink } from 'lucide-react';
 import {
@@ -53,8 +52,6 @@ interface Props {
 
 /** Chats que lleva un asesor: primero los que esperan respuesta de una persona. */
 export default function HumanQueueSection({ data, error, hasFilters, onRetry }: Props) {
-  const [show, setShow] = useState<'pending' | 'answered'>('pending');
-
   const errorBox = error && (
     <div role="alert" className="mb-3 flex flex-wrap items-center gap-3 p-3 rounded-lg bg-red-50 border border-red-200 text-red-800 text-sm">
       <span>{data ? 'No se pudo actualizar la lista; puede estar desactualizada.' : 'No se pudieron cargar los chats.'} {error}</span>
@@ -63,39 +60,32 @@ export default function HumanQueueSection({ data, error, hasFilters, onRetry }: 
   );
   if (!data) return errorBox || <p className="text-sm text-gray-500">Cargando…</p>;
 
-  const items = data[show];
-  const filters = [
-    { key: 'pending' as const, label: 'Pendientes de contestar', count: data.pendingCount },
-    { key: 'answered' as const, label: 'Contestados', count: data.answeredCount },
+  // Las dos listas a la vista: con una escondida tras un botón, un chat ya contestado parecía no estar.
+  const groups = [
+    { key: 'pending', label: 'Pendientes de contestar', count: data.pendingCount, items: data.pending, empty: 'No hay chats pendientes de contestar.' },
+    { key: 'answered', label: 'Contestados', count: data.answeredCount, items: data.answered, empty: 'No hay chats contestados por el equipo.' },
   ];
-  const empty = hasFilters
-    ? 'No hay chats con estos filtros.'
-    : show === 'pending'
-      ? 'No hay chats pendientes de contestar.'
-      : 'No hay chats contestados por el equipo.';
 
   return (
-    <div>
+    <div className="space-y-6">
       {errorBox}
-      <div className="flex flex-wrap gap-2 mb-3">
-        {filters.map((f) => (
-          <button key={f.key} type="button" aria-pressed={show === f.key} onClick={() => setShow(f.key)}
-            className={`px-3 py-2 rounded-lg border text-sm font-medium ${show === f.key ? 'bg-blue-600 border-blue-600 text-white' : 'bg-white border-gray-300 text-gray-700 hover:bg-gray-50'}`}>
-            {f.label} ({f.count})
-          </button>
-        ))}
-      </div>
-
-      {items.length === 0 ? (
-        <p className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 text-center text-sm text-gray-500">{empty}</p>
-      ) : (
-        <ul className="space-y-2">
-          {items.map((item) => <QueueRow key={item.id} item={item} />)}
-        </ul>
-      )}
-      {items.length < (show === 'pending' ? data.pendingCount : data.answeredCount) && (
-        <p className="text-xs text-gray-500 mt-2">Se muestran los {items.length} más recientes. Usa los filtros para encontrar otro.</p>
-      )}
+      {groups.map((g) => (
+        <section key={g.key} aria-labelledby={`queue-${g.key}`}>
+          <h2 id={`queue-${g.key}`} className="mb-2 text-sm font-semibold text-gray-700">{g.label} ({g.count})</h2>
+          {g.items.length === 0 ? (
+            <p className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 text-center text-sm text-gray-500">
+              {hasFilters ? 'No hay chats con estos filtros.' : g.empty}
+            </p>
+          ) : (
+            <ul className="space-y-2">
+              {g.items.map((item) => <QueueRow key={item.id} item={item} />)}
+            </ul>
+          )}
+          {g.items.length < g.count && (
+            <p className="text-xs text-gray-500 mt-2">Se muestran los {g.items.length} más recientes. Usa los filtros para encontrar otro.</p>
+          )}
+        </section>
+      ))}
     </div>
   );
 }
