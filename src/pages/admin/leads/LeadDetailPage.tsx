@@ -115,6 +115,7 @@ const EVENT_LABEL: Record<string, string> = {
   seguimiento_fallido: 'Seguimiento fallido',
   seguimiento_asesor: 'Lead frío: aviso al asesor',
   seguimiento_respuesta: 'Respuesta al seguimiento',
+  seguimiento_asesor_manual: 'Seguimiento del asesor',
 };
 
 const SKIP_LABEL: Record<string, string> = {
@@ -153,6 +154,10 @@ const describeEvent = (e: LeadDetail['events'][number]): string => {
   if (e.type === 'etapa') return `${STAGE_LABEL[d.de as LeadStage] ?? d.de} → ${STAGE_LABEL[d.a as LeadStage] ?? d.a}${d.motivo ? ` (${d.motivo})` : ''}`;
   if (e.type === 'traspaso') return `${String(d.motivo ?? '')}${d.sinRespuesta ? ' (pendiente de responder)' : ''}${d.resumen ? ` · ${String(d.resumen)}` : ''}`;
   if (e.type === 'bot_pausado') return PAUSE_REASON[String(d.motivo ?? '')] ?? '';
+  if (e.type === 'bot_reactivado' && d.motivo === 'lead_cerrado') return 'Al cerrar el lead: si vuelve a escribir, será un lead nuevo';
+  if (e.type === 'seguimiento_asesor_manual') {
+    return `${d.etapa === 'NEGOCIACION' ? 'La negociación sigue en trámite' : 'El cliente lo está pensando'}${d.nota ? ` · ${String(d.nota)}` : ''}`;
+  }
   if (e.type === 'comentario') return `"${String(d.comentario ?? '').slice(0, 80)}"`;
   if (e.type === 'dato_capturado') return `Campos: ${(d.campos as string[] | undefined)?.join(', ') ?? ''}`;
   if (e.type === 'cita' && d.eliminada) return `Eliminada${d.startsAt ? ` (era el ${formatDateTime(String(d.startsAt))})` : ''}`;
@@ -468,7 +473,7 @@ export default function LeadDetailPage() {
             {lead.conversations.map((c) => (
               <button key={c.id} type="button" onClick={() => setActiveConv(c.id)}
                 className={`text-xs px-2 py-1 rounded border ${activeConv === c.id ? 'border-blue-500 bg-blue-50 text-blue-700' : 'border-gray-200 text-gray-600'}`}>
-                {CHANNEL_LABEL[c.channel]} ({c._count.messages}){c.botPaused ? ' · humano' : ''}
+                {CHANNEL_LABEL[c.channel]} ({c._count.messages}){c.botPaused ? ' · asesor' : ''}
               </button>
             ))}
             {lead.conversations.find((c) => c.id === activeConv)?.chatwootUrl && (

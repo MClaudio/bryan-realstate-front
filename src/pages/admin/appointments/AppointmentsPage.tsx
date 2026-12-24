@@ -12,6 +12,7 @@ import './appointmentsCalendar.css';
 import api, { humanizeAxiosError } from '../../../services/api';
 import { useAuth } from '../../../context/AuthContext';
 import { toastError } from '../../../utils/alerts';
+import MyWorkSection from '../my-work/MyWorkSection';
 import AppointmentModal from './AppointmentModal';
 import {
   type Advisor,
@@ -116,6 +117,8 @@ export default function AppointmentsPage() {
   const [agentFilter, setAgentFilter] = useState(() => (user?.type === 'SALES_AGENT' ? user.id : ''));
   const [hideCancelled, setHideCancelled] = useState(true);
   const [modal, setModal] = useState<ModalState>(null);
+  // Al guardar desde el calendario, la lista de citas sin marcar se vuelve a pedir.
+  const [savedCount, setSavedCount] = useState(0);
   // En celular la semana no se lee (7 columnas angostas): se abre en Lista. Se decide al entrar; luego el usuario
   // puede cambiar de vista con los botones.
   const [initialView] = useState(() =>
@@ -222,6 +225,8 @@ export default function AppointmentsPage() {
         </div>
       </div>
 
+      <MyWorkSection key={savedCount} onlyAppointments={{ agentFilter }} onChanged={load} />
+
       {unassigned > 0 && (
         <p className="mb-3 text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
           {unassigned === 1 ? 'Hay 1 visita sin agente asignado' : `Hay ${unassigned} visitas sin agente asignado`} en este rango.
@@ -283,6 +288,7 @@ export default function AppointmentsPage() {
           onSaved={() => {
             closeModal();
             load();
+            setSavedCount((n) => n + 1);
           }}
         />
       )}
