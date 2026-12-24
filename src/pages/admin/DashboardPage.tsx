@@ -17,6 +17,7 @@ import { useAuth } from "../../context/AuthContext";
 import { Link } from "react-router-dom";
 import { PROPERTY_STATUS_LABELS } from "../../utils/propertyEnums";
 import LeadCaptureWidget from "./LeadCaptureWidget";
+import MyWorkSection from "./my-work/MyWorkSection";
 
 interface DashboardData {
   counters: {
@@ -108,7 +109,6 @@ const MODAL_TITLES: Record<DashboardModalType, string> = {
 };
 
 const DashboardContent = () => {
-  const { user } = useAuth();
   const [dashboardData, setDashboardData] = useState<DashboardData | null>(
     null,
   );
@@ -594,10 +594,7 @@ const DashboardContent = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Dashboard</h1>
-          <p className="text-gray-600 mt-1">
-            Bienvenido de vuelta, {user?.firstName}
-          </p>
+          <h2 className="text-lg font-semibold text-gray-800">Resumen general</h2>
         </div>
 
         <div className="flex items-center gap-3">
@@ -613,6 +610,7 @@ const DashboardContent = () => {
 
           <button
             onClick={fetchDashboardData}
+            aria-label="Actualizar resumen"
             className="p-2 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
           >
             <RefreshCw className="w-4 h-4" />
@@ -726,7 +724,7 @@ const DashboardContent = () => {
  * Sin acceso al dashboard la página sigue visible en el menú pero bloqueada:
  * no se monta el contenido, por lo que tampoco se piden datos a /dashboard/*.
  */
-export const DashboardPage = () => {
+const DashboardOverview = () => {
   const { canAccess } = useAuth();
 
   if (!canAccess("dashboard")) {
@@ -754,4 +752,20 @@ export const DashboardPage = () => {
   }
 
   return <DashboardContent />;
+};
+
+/** Los pendientes del asesor van primero y no dependen del permiso de Dashboard. */
+export const DashboardPage = () => {
+  const { user } = useAuth();
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-3xl font-bold text-gray-900">Dashboard</h1>
+        <p className="text-gray-600 mt-1">Bienvenido de vuelta, {user?.firstName}</p>
+      </div>
+      <MyWorkSection />
+      <DashboardOverview />
+    </div>
+  );
 };

@@ -164,7 +164,7 @@ export const ClientFormPage = () => {
       // Prepare payload
       const payload: any = {
         firstName: data.firstName,
-        lastName: data.lastName,
+        lastName: data.lastName?.trim() ?? '',
         phone: formattedPhone,
       };
 
@@ -259,13 +259,12 @@ export const ClientFormPage = () => {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Apellido *</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Apellido</label>
             <input
               type="text"
-              {...register('lastName', { required: 'El apellido es requerido' })}
-              className={`w-full p-2 border rounded-md ${errors.lastName ? 'border-red-300 focus:border-red-500 focus:ring-red-500' : 'border-gray-300 focus:border-blue-500 focus:ring-blue-500'}`}
+              {...register('lastName')}
+              className="w-full p-2 border rounded-md border-gray-300 focus:border-blue-500 focus:ring-blue-500"
             />
-            {errors.lastName && <span className="text-red-500 text-xs">{errors.lastName.message as string}</span>}
           </div>
 
           <div>

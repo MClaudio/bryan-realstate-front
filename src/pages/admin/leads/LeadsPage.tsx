@@ -30,6 +30,8 @@ export interface LeadListItem {
   lastMessageAt: string | null;
   firstResponseAt: string | null;
   botPaused: boolean;
+  /** Asesor que lleva el chat (el asignado en Chatwoot o el del lead). */
+  advisorName?: string | null;
   unattended: boolean;
   identity: { kind: string; externalId: string; displayName: string | null; username: string | null };
   property: { id: string; code: string } | null;
@@ -45,6 +47,14 @@ interface UserOption {
 
 const QUEUE_REFRESH_MS = 60_000;
 
+const CLOSED_STAGES: LeadStage[] = ['GANADO', 'PERDIDO'];
+const OPEN_STAGES = STAGES.filter((s) => !CLOSED_STAGES.includes(s));
+
+const advisorLabel = (lead: LeadListItem) => {
+  const name = lead.advisorName ?? lead.assignedUser?.firstName;
+  return name ? `asesor: ${name}` : 'asesor';
+};
+
 const showError = (error: unknown) => {
   const { title, message } = humanizeAxiosError(error);
   toastError(message ? `${title}: ${message}` : title);
@@ -52,7 +62,7 @@ const showError = (error: unknown) => {
 
 /** Módulo Leads: embudo (kanban o tabla) y los chats que lleva un asesor. */
 export default function LeadsPage() {
-  const { can } = useAuth();
+  const { can, user } = useAuth();
   const canEdit = can('leads', 'edit');
   const canDelete = can('leads', 'delete');
   // En móvil la vista por defecto es la lista; cada tamaño de pantalla recuerda su propia elección.
@@ -65,12 +75,12 @@ export default function LeadsPage() {
   const [users, setUsers] = useState<UserOption[]>([]);
   const [q, setQ] = useState('');
   const [source, setSource] = useState<LeadChannel | ''>('');
-  const [assigned, setAssigned] = useState('');
   const [unattended, setUnattended] = useState(false);
-  const [showClosed, setShowClosed] = useState(false);
   const [dragId, setDragId] = useState<string | null>(null);
   // La pestaña va en la URL para poder volver a ella desde el detalle de un lead.
   const [search, setSearch] = useSearchParams();
+  // ?asesor=<id>: así llega desde "Mis leads" del Dashboard.
+  const [assigned, setAssigned] = useState(() => search.get('asesor') ?? '');
   const tab = search.get('vista') === 'asesor' ? 'asesor' : 'embudo';
   const [queue, setQueue] = useState<HumanQueue | null>(null);
   const [queueError, setQueueError] = useState<string | null>(null);
@@ -200,7 +210,6 @@ export default function LeadsPage() {
     }
   };
 
-  const columns = STAGES.filter((s) => showClosed || (s !== 'GANADO' && s !== 'PERDIDO'));
   const unattendedCount = items.filter((i) => i.unattended).length;
 
   const onDrop = (e: DragEvent<HTMLDivElement>, stage: LeadStage) => {
@@ -208,6 +217,45 @@ export default function LeadsPage() {
     const lead = items.find((i) => i.id === dragId);
     setDragId(null);
     if (lead && canEdit) moveTo(lead, stage);
+  };
+
+  const renderStage = (stage: LeadStage, size: string) => {
+    const list = items.filter((i) => i.stage === stage);
+    return (
+      <div key={stage} className={`bg-gray-50 rounded-xl border border-gray-200 flex flex-col ${size}`}
+        onDragOver={(e) => canEdit && e.preventDefault()} onDrop={(e) => onDrop(e, stage)}>
+        <div className={`px-3 py-2 rounded-t-xl border-b text-sm font-semibold flex justify-between ${STAGE_COLOR[stage]}`}>
+          <span>{STAGE_LABEL[stage]}</span><span>{list.length}</span>
+        </div>
+        <div className="p-2 space-y-2 overflow-y-auto">
+          {list.map((lead) => (
+            <Link key={lead.id} to={`/admin/leads/${lead.id}`} draggable={canEdit}
+              onDragStart={() => setDragId(lead.id)}
+              className={`block bg-white rounded-lg border p-3 text-sm hover:shadow-md transition ${lead.unattended ? 'border-red-300' : 'border-gray-200'} ${dragId === lead.id ? 'opacity-50' : ''}`}>
+              <div className="flex justify-between gap-2">
+                <span className="font-medium text-gray-800 truncate">{lead.displayName}</span>
+                <span className="text-xs text-gray-400 shrink-0">{timeAgo(lead.lastMessageAt ?? lead.firstContactAt)}</span>
+              </div>
+              <div className="flex flex-wrap gap-1 mt-1">
+                <span className={`text-[11px] px-1.5 py-0.5 rounded ${CHANNEL_BADGE[lead.source]}`}>{CHANNEL_LABEL[lead.source]}</span>
+                {lead.property && <span className="text-[11px] px-1.5 py-0.5 rounded bg-gray-100 text-gray-700">{lead.property.code}</span>}
+                {lead.unattended && <span className="text-[11px] px-1.5 py-0.5 rounded bg-red-100 text-red-700">sin atender</span>}
+                {lead.botPaused && <span className="text-[11px] px-1.5 py-0.5 rounded bg-yellow-50 text-yellow-700">{advisorLabel(lead)}</span>}
+              </div>
+              {lead.lastMessage?.content && (
+                <p className="text-xs text-gray-500 mt-2 line-clamp-2">
+                  {lead.lastMessage.direction === 'OUT' ? '↪ ' : ''}{lead.lastMessage.content}
+                </p>
+              )}
+              <p className="text-[11px] text-gray-400 mt-2">
+                {lead.refCode} · {lead.assignedUser ? `${lead.assignedUser.firstName}` : 'sin asesor'}
+              </p>
+            </Link>
+          ))}
+          {list.length === 0 && <p className="text-xs text-gray-400 text-center py-4">Sin leads</p>}
+        </div>
+      </div>
+    );
   };
 
   const selectTab = (next: 'embudo' | 'asesor') => setSearch(next === 'asesor' ? { vista: 'asesor' } : {}, { replace: true });
@@ -280,16 +328,15 @@ export default function LeadsPage() {
         <select className="p-2 border border-gray-300 rounded-md text-sm" value={assigned} onChange={(e) => setAssigned(e.target.value)}>
           <option value="">Todos los asesores</option>
           <option value="none">Sin asignar</option>
+          {/* Sin permiso para ver Usuarios la lista llega vacía: el filtro aplicado se debe ver igual. */}
+          {assigned && assigned !== 'none' && !users.some((u) => u.id === assigned) && (
+            <option value={assigned}>{assigned === user?.id ? 'Mis leads' : 'Asesor elegido'}</option>
+          )}
           {users.map((u) => <option key={u.id} value={u.id}>{u.firstName} {u.lastName}</option>)}
         </select>
         {tab === 'embudo' && (
           <label className="flex items-center gap-2 text-sm text-gray-700">
             <input type="checkbox" checked={unattended} onChange={(e) => setUnattended(e.target.checked)} /> Sin atender (+2 h)
-          </label>
-        )}
-        {tab === 'embudo' && view === 'board' && (
-          <label className="flex items-center gap-2 text-sm text-gray-700">
-            <input type="checkbox" checked={showClosed} onChange={(e) => setShowClosed(e.target.checked)} /> Mostrar ganados y perdidos
           </label>
         )}
       </div>
@@ -300,44 +347,12 @@ export default function LeadsPage() {
         <p className="text-sm text-gray-500">Cargando…</p>
       ) : view === 'board' ? (
         <div className="flex gap-3 overflow-x-auto pb-4">
-          {columns.map((stage) => {
-            const list = items.filter((i) => i.stage === stage);
-            return (
-              <div key={stage} className="w-72 shrink-0 bg-gray-50 rounded-xl border border-gray-200 flex flex-col max-h-[70vh]"
-                onDragOver={(e) => canEdit && e.preventDefault()} onDrop={(e) => onDrop(e, stage)}>
-                <div className={`px-3 py-2 rounded-t-xl border-b text-sm font-semibold flex justify-between ${STAGE_COLOR[stage]}`}>
-                  <span>{STAGE_LABEL[stage]}</span><span>{list.length}</span>
-                </div>
-                <div className="p-2 space-y-2 overflow-y-auto">
-                  {list.map((lead) => (
-                    <Link key={lead.id} to={`/admin/leads/${lead.id}`} draggable={canEdit}
-                      onDragStart={() => setDragId(lead.id)}
-                      className={`block bg-white rounded-lg border p-3 text-sm hover:shadow-md transition ${lead.unattended ? 'border-red-300' : 'border-gray-200'} ${dragId === lead.id ? 'opacity-50' : ''}`}>
-                      <div className="flex justify-between gap-2">
-                        <span className="font-medium text-gray-800 truncate">{lead.displayName}</span>
-                        <span className="text-xs text-gray-400 shrink-0">{timeAgo(lead.lastMessageAt ?? lead.firstContactAt)}</span>
-                      </div>
-                      <div className="flex flex-wrap gap-1 mt-1">
-                        <span className={`text-[11px] px-1.5 py-0.5 rounded ${CHANNEL_BADGE[lead.source]}`}>{CHANNEL_LABEL[lead.source]}</span>
-                        {lead.property && <span className="text-[11px] px-1.5 py-0.5 rounded bg-gray-100 text-gray-700">{lead.property.code}</span>}
-                        {lead.unattended && <span className="text-[11px] px-1.5 py-0.5 rounded bg-red-100 text-red-700">sin atender</span>}
-                        {lead.botPaused && <span className="text-[11px] px-1.5 py-0.5 rounded bg-yellow-50 text-yellow-700">humano</span>}
-                      </div>
-                      {lead.lastMessage?.content && (
-                        <p className="text-xs text-gray-500 mt-2 line-clamp-2">
-                          {lead.lastMessage.direction === 'OUT' ? '↪ ' : ''}{lead.lastMessage.content}
-                        </p>
-                      )}
-                      <p className="text-[11px] text-gray-400 mt-2">
-                        {lead.refCode} · {lead.assignedUser ? `${lead.assignedUser.firstName}` : 'sin asesor'}
-                      </p>
-                    </Link>
-                  ))}
-                  {list.length === 0 && <p className="text-xs text-gray-400 text-center py-4">Sin leads</p>}
-                </div>
-              </div>
-            );
-          })}
+          {OPEN_STAGES.map((stage) => renderStage(stage, 'w-72 shrink-0 max-h-[70vh]'))}
+          {/* Cierre del lead en una sola columna: ganado arriba y perdido debajo. En pantallas grandes queda fija a
+              la derecha para poder soltar la tarjeta sin desplazar el tablero. */}
+          <div className="w-72 shrink-0 flex flex-col gap-3 lg:sticky lg:right-0 lg:pl-3 lg:w-75 bg-gray-50">
+            {CLOSED_STAGES.map((stage) => renderStage(stage, 'flex-1 min-h-44 max-h-[calc(35vh-0.375rem)]'))}
+          </div>
         </div>
       ) : (
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-x-auto">

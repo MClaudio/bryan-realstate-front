@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { BellRing, CalendarClock, CloudOff, ExternalLink, MapPin, Search, Trash2, User, X } from 'lucide-react';
 import api, { humanizeAxiosError, safeHttpUrl } from '../../../services/api';
 import { useAuth } from '../../../context/AuthContext';
+import type { LeadStage } from '../../../utils/leadLabels';
 import { alertConfirm, alertError, toastError, toastSuccess } from '../../../utils/alerts';
 import {
   type Advisor,
@@ -17,6 +18,8 @@ import {
   personName,
   toEcParts,
 } from './appointmentTypes';
+import { withClashConfirm } from './clashConfirm';
+import OutcomeModal from '../my-work/OutcomeModal';
 
 interface SearchResult {
   leads: { id: string; refCode: string; firstName: string | null; lastName: string | null; stage: string; propertyId: string | null; assignedUserId: string | null }[];
@@ -47,24 +50,13 @@ const showError = (error: unknown) => {
   toastError(message ? `${title}: ${message}` : title);
 };
 
-/** 409 de choque con otra visita: pregunta y reintenta con force. */
-const withClashConfirm = async <T,>(send: (force: boolean) => Promise<T>): Promise<T | null> => {
-  try {
-    return await send(false);
-  } catch (error) {
-    const res = (error as { response?: { status?: number; data?: { message?: string } } }).response;
-    if (res?.status !== 409) throw error;
-    const { isConfirmed } = await alertConfirm('Se cruza con otra visita', `${res.data?.message ?? ''} ¿Agendar de todas formas?`);
-    return isConfirmed ? send(true) : null;
-  }
-};
-
 /** Modal de cita: vista previa, agente asignado, estado, notas y reprogramación; o formulario de nueva cita. */
 export default function AppointmentModal({ mode, preset, advisors, canEdit, canDelete, onClose, onSaved }: Props) {
   const creating = mode.kind === 'create';
   const [appt, setAppt] = useState<Appointment | null>(null);
   const [loading, setLoading] = useState(!creating);
   const [saving, setSaving] = useState(false);
+  const [askOutcome, setAskOutcome] = useState(false);
 
   // Campos editables
   const initial = useMemo(() => {
@@ -211,6 +203,29 @@ export default function AppointmentModal({ mode, preset, advisors, canEdit, canD
     }
   };
 
+  // Ya pasó y nadie la ha marcado: se puede responder "¿Cómo fue?" sin tocar el formulario.
+  const [openedAt] = useState(() => Date.now());
+  const unmarked =
+    !!appt && canEdit && (appt.status === 'AGENDADA' || appt.status === 'CONFIRMADA') && new Date(appt.endsAt).getTime() <= openedAt;
+
+  if (askOutcome && appt) {
+    return (
+      <OutcomeModal
+        target={{
+          kind: 'CITA',
+          name: appointmentClientName(appt),
+          leadId: appt.lead?.id ?? null,
+          stage: (appt.lead?.stage as LeadStage | undefined) ?? null,
+          appointment: appt,
+          property: appt.property,
+          process: null,
+        }}
+        onClose={() => setAskOutcome(false)}
+        onSaved={onSaved}
+      />
+    );
+  }
+
   const editable = canEdit && (creating || (appt && appt.status !== 'CANCELADA'));
 
   return (
@@ -229,6 +244,14 @@ export default function AppointmentModal({ mode, preset, advisors, canEdit, canD
           <p className="p-5 text-sm text-gray-500">Cargando…</p>
         ) : (
           <div className="p-5 space-y-5">
+            {unmarked && (
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-900">
+                Esta cita ya pasó y sigue sin marcar.
+                <button type="button" onClick={() => setAskOutcome(true)} className="px-3 py-2 rounded-lg bg-blue-600 text-white font-medium hover:bg-blue-700">
+                  ¿Cómo fue?
+                </button>
+              </div>
+            )}
             {/* Vista previa */}
             {appt && (
               <section className="space-y-2 text-sm">
