@@ -137,6 +137,7 @@ export const PropertyFormPage = () => {
       address: "",
       cityId: "",
       referenceSector: "",
+      locationReference: "",
       price: 0,
       propertyType: "Casa",
       status: "Validacion",
@@ -429,6 +430,7 @@ export const PropertyFormPage = () => {
           address: propertyData.address,
           cityId: propertyData.cityId || "",
           referenceSector: propertyData.referenceSector || "",
+          locationReference: propertyData.locationReference || "",
           price: propertyData.price,
           propertyType: propertyData.propertyType,
           status: propertyData.status,
@@ -1275,7 +1277,7 @@ export const PropertyFormPage = () => {
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Reference Sector *
+                  Sector *
                 </label>
                 <input
                   type="text"
@@ -1290,6 +1292,22 @@ export const PropertyFormPage = () => {
                     {errors.referenceSector.message as string}
                   </span>
                 )}
+              </div>
+
+              <div className="md:col-span-2">
+                <label
+                  htmlFor="locationReference"
+                  className="block text-sm font-medium text-gray-700 mb-1"
+                >
+                  Referencia (opcional)
+                </label>
+                <input
+                  id="locationReference"
+                  type="text"
+                  {...register("locationReference")}
+                  className="w-full p-2 border rounded-md border-gray-300 focus:border-blue-500 focus:ring-blue-500"
+                  placeholder="Ej: Cerca de la escuela del Milenio"
+                />
               </div>
 
               <div className="md:col-span-2">
