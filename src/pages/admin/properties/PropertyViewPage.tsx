@@ -576,6 +576,9 @@ export const PropertyViewPage = () => {
               <MapPin size={16} />
               <span>{property.address}</span>
             </div>
+            {property.locationReference && (
+              <p className="text-gray-600 text-sm">Referencia: {property.locationReference}</p>
+            )}
             {(property.city?.name || property.referenceSector) && (
               <div className="flex flex-wrap items-center gap-3 text-gray-600 text-sm">
                 {property.city?.name && (
