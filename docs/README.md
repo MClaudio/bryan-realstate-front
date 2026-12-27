@@ -36,7 +36,9 @@ Están en [`.claude/skills/`](../.claude/skills) y [`.agents/skills/`](../.agent
 `design-taste-frontend` pesa 118 MB, así que no está en git. Para instalarla en una computadora nueva, desde la raíz de este repositorio:
 
 ```bash
-git clone --filter=blob:none https://github.com/Leonxlnx/taste-skill /tmp/taste-skill
-git -C /tmp/taste-skill checkout bada7b70eb0c0f0d59ebfeac5c3022d54646b0eb
+git init /tmp/taste-skill
+git -C /tmp/taste-skill config core.longpaths true
+git -C /tmp/taste-skill fetch --depth 1 https://github.com/Leonxlnx/taste-skill bada7b70eb0c0f0d59ebfeac5c3022d54646b0eb
+git -C /tmp/taste-skill checkout FETCH_HEAD
 cp -r /tmp/taste-skill/skills/taste-skill .claude/skills/design-taste-frontend
 ```
