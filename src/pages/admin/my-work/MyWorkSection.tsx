@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom';
 import { CheckCircle2 } from 'lucide-react';
 import { ProgressBar } from '../../../components/common/ProgressBar';
 import { useAuth } from '../../../context/AuthContext';
-import api from '../../../services/api';
+import api, { humanizeAxiosError } from '../../../services/api';
+import { toastError } from '../../../utils/alerts';
 import { STAGES, STAGE_COLOR, STAGE_LABEL } from '../../../utils/leadLabels';
 import AppointmentModal from '../appointments/AppointmentModal';
 import { formatEc, type Advisor } from '../appointments/appointmentTypes';
@@ -59,6 +60,8 @@ export default function MyWorkSection({ onlyAppointments, onChanged }: Props) {
   const { data, error, reload } = useMyWork(enabled);
   const [outcome, setOutcome] = useState<OutcomeTarget | null>(null);
   const [scheduling, setScheduling] = useState<WorkTask | null>(null);
+  /** Lead cuya llamada se está marcando como hecha. */
+  const [calling, setCalling] = useState<string | null>(null);
   const [advisors, setAdvisors] = useState<Advisor[] | null>(null);
 
   if (!enabled) return null;
@@ -68,6 +71,19 @@ export default function MyWorkSection({ onlyAppointments, onChanged }: Props) {
     setScheduling(null);
     reload();
     onChanged?.();
+  };
+
+  const called = async (task: WorkTask) => {
+    setCalling(task.leadId);
+    try {
+      await api.post(`/my-work/leads/${task.leadId}/called`);
+      saved();
+    } catch (e) {
+      const { title, message } = humanizeAxiosError(e);
+      toastError(message ? `${title}: ${message}` : title);
+    } finally {
+      setCalling(null);
+    }
   };
 
   const schedule = (task: WorkTask) => {
@@ -108,6 +124,13 @@ export default function MyWorkSection({ onlyAppointments, onChanged }: Props) {
 
   const action = (task: WorkTask): ReactNode => {
     switch (task.kind) {
+      case 'LLAMAR':
+        return (
+          <>
+            {leadLink(task, 'Ver datos')}
+            <button type="button" className={`${primaryButton} disabled:opacity-50`} disabled={calling === task.leadId} aria-label={`Ya llamé a ${task.name}`} onClick={() => called(task)}>Ya le llamé</button>
+          </>
+        );
       case 'RESPONDER':
         return task.chatwootUrl ? (
           <a href={task.chatwootUrl} target="_blank" rel="noopener noreferrer" aria-label={`Responder a ${task.name} en Chatwoot`} className={primaryButton}>Responder</a>

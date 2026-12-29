@@ -1,4 +1,8 @@
 @import "tailwindcss";
+/* Skills, documentación y grafo no son parte de la app: que Tailwind no los escanee. */
+@source not "../.claude";
+@source not "../docs";
+@source not "../graphify-out";
 
 /* Tailwind v4 preflight resets buttons to cursor: default. Restore the hand
    cursor app-wide; in the base layer so a cursor-* utility still wins. */

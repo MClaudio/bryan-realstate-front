@@ -9,6 +9,10 @@ export const secondaryButton = `${button} border border-gray-300 text-gray-700 h
 /** Qué le falta al asesor, en una línea. */
 export const taskText = (t: WorkTask): string => {
   switch (t.kind) {
+    case 'LLAMAR': {
+      const at = t.callAt ?? t.since;
+      return `Quedamos en llamarle ${formatEc(at, { month: 'short' })}${new Date(at) < new Date() ? ' (atrasada)' : ''}${t.message ? `: «${t.message}»` : ''}`;
+    }
     case 'RESPONDER':
       return `Espera respuesta desde ${timeAgo(t.since)}${t.message ? `: «${t.message}»` : ''}`;
     case 'CITA':
