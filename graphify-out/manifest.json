@@ -235,8 +235,8 @@
     "semantic_hash": ""
   },
   "src/pages/admin/configuration/CreditInstitutionsSection.tsx": {
-    "mtime": 1798386186.7659621,
-    "ast_hash": "2f57a9fc3c8a9b1c331a1b1ef7c62b7c",
+    "mtime": 1798561604.9195476,
+    "ast_hash": "7b9878328f6adfb0883f533faf293aab",
     "semantic_hash": ""
   },
   "src/pages/admin/configuration/IntegrationsSection.tsx": {
@@ -260,13 +260,13 @@
     "semantic_hash": ""
   },
   "src/pages/admin/configuration/creditRate.test.ts": {
-    "mtime": 1798386162.056858,
-    "ast_hash": "5b37d76c441e5d28294d96c7fb77c8d2",
+    "mtime": 1798561578.4108698,
+    "ast_hash": "33c7808a3a8f17c50c0a4aa1ae7f1189",
     "semantic_hash": ""
   },
   "src/pages/admin/configuration/creditRate.ts": {
-    "mtime": 1798386162.033581,
-    "ast_hash": "40e84b9946455c3f04d4fda7698604c6",
+    "mtime": 1798561604.9195476,
+    "ast_hash": "99161b7646579101593918d1c369bd58",
     "semantic_hash": ""
   },
   "src/pages/admin/files/FilesManagementPage.tsx": {
@@ -285,8 +285,8 @@
     "semantic_hash": ""
   },
   "src/pages/admin/leads/LeadDetailPage.tsx": {
-    "mtime": 1798088487.5377498,
-    "ast_hash": "0bf113a0c9fe035c706db84c3136a44e",
+    "mtime": 1798561646.3609705,
+    "ast_hash": "f97a68be2feefd31ade00339b108bc6f",
     "semantic_hash": ""
   },
   "src/pages/admin/leads/LeadPropertyPicker.tsx": {
@@ -315,8 +315,8 @@
     "semantic_hash": ""
   },
   "src/pages/admin/my-work/MyWorkSection.tsx": {
-    "mtime": 1798086480.59667,
-    "ast_hash": "c4c8813c3f2776e256143a97f27da640",
+    "mtime": 1798561604.9195476,
+    "ast_hash": "92d863d436ae405aec10f9fc04f7580d",
     "semantic_hash": ""
   },
   "src/pages/admin/my-work/OutcomeModal.test.ts": {
@@ -330,13 +330,13 @@
     "semantic_hash": ""
   },
   "src/pages/admin/my-work/myWorkTypes.ts": {
-    "mtime": 1798086345.982873,
-    "ast_hash": "27ff19d360e5d9e7fb028a23e940f993",
+    "mtime": 1798561604.9195476,
+    "ast_hash": "5317a2c8766990beaf64db2d4859b7f4",
     "semantic_hash": ""
   },
   "src/pages/admin/my-work/myWorkUi.ts": {
-    "mtime": 1798086392.6945937,
-    "ast_hash": "573007611231c471dd714976c42b5b76",
+    "mtime": 1798561604.9195476,
+    "ast_hash": "1a3eb01553b1f3787f0b57f5b5d4eaaf",
     "semantic_hash": ""
   },
   "src/pages/admin/my-work/useMyWork.ts": {
@@ -535,8 +535,8 @@
     "semantic_hash": ""
   },
   "src/version.json": {
-    "mtime": 1798386162.124322,
-    "ast_hash": "52516d608afd8733c2a72330b4939919",
+    "mtime": 1798563355.8945496,
+    "ast_hash": "8738853b3e161641cea1c143470b45e2",
     "semantic_hash": ""
   },
   "tailwind.config.js": {
@@ -625,8 +625,8 @@
     "semantic_hash": ""
   },
   "docs/README.md": {
-    "mtime": 1798400558.9882517,
-    "ast_hash": "3cc8a7214ba5a274583602a4396a8156",
+    "mtime": 1798400895.3627806,
+    "ast_hash": "053bb4b6da889a698288ac6714ccd974",
     "semantic_hash": ""
   },
   "docs/planes/Vista P\u00fablica de Propiedad con Mapa.md": {
@@ -677,6 +677,11 @@
   "src/assets/react.svg": {
     "mtime": 1777751857.6088765,
     "ast_hash": "f0402b67b6ce880f65666bb49e841696",
+    "semantic_hash": ""
+  },
+  "src/pages/admin/my-work/myWorkUi.test.ts": {
+    "mtime": 1798561578.324863,
+    "ast_hash": "1dc78d015900b1f7c2ac7b4c9de86e60",
     "semantic_hash": ""
   }
 }

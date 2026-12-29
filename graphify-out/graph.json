@@ -1060,7 +1060,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "src_app",
-      "community": 0,
+      "community": 40,
       "norm_label": "app.tsx"
     },
     {
@@ -1070,7 +1070,7 @@
       "source_location": "L44",
       "_origin": "ast",
       "id": "src_app_app",
-      "community": 0,
+      "community": 40,
       "norm_label": "app()"
     },
     {
@@ -1080,7 +1080,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "src_components_clients_clientinfomodal",
-      "community": 21,
+      "community": 15,
       "norm_label": "clientinfomodal.tsx"
     },
     {
@@ -1090,7 +1090,7 @@
       "source_location": "L21",
       "_origin": "ast",
       "id": "src_components_clients_clientinfomodal_clientinfo",
-      "community": 21,
+      "community": 15,
       "norm_label": "clientinfo"
     },
     {
@@ -1100,7 +1100,7 @@
       "source_location": "L36",
       "_origin": "ast",
       "id": "src_components_clients_clientinfomodal_clientinterestcontext",
-      "community": 21,
+      "community": 15,
       "norm_label": "clientinterestcontext"
     },
     {
@@ -1110,7 +1110,7 @@
       "source_location": "L44",
       "_origin": "ast",
       "id": "src_components_clients_clientinfomodal_props",
-      "community": 21,
+      "community": 15,
       "norm_label": "props"
     },
     {
@@ -1120,7 +1120,7 @@
       "source_location": "L50",
       "_origin": "ast",
       "id": "src_components_clients_clientinfomodal_formatdate",
-      "community": 21,
+      "community": 15,
       "norm_label": "formatdate()"
     },
     {
@@ -1130,7 +1130,7 @@
       "source_location": "L55",
       "_origin": "ast",
       "id": "src_components_clients_clientinfomodal_inforow",
-      "community": 21,
+      "community": 15,
       "norm_label": "inforow()"
     },
     {
@@ -1140,7 +1140,7 @@
       "source_location": "L66",
       "_origin": "ast",
       "id": "src_components_clients_clientinfomodal_clientinfomodal",
-      "community": 21,
+      "community": 15,
       "norm_label": "clientinfomodal()"
     },
     {
@@ -1150,7 +1150,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "src_components_common_can",
-      "community": 0,
+      "community": 38,
       "norm_label": "can.tsx"
     },
     {
@@ -1170,7 +1170,7 @@
       "source_location": "L15",
       "_origin": "ast",
       "id": "src_components_common_can_can",
-      "community": 0,
+      "community": 38,
       "norm_label": "can()"
     },
     {
@@ -1180,7 +1180,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "src_components_common_fileupload",
-      "community": 0,
+      "community": 43,
       "norm_label": "fileupload.tsx"
     },
     {
@@ -1190,7 +1190,7 @@
       "source_location": "L11",
       "_origin": "ast",
       "id": "src_components_common_fileupload_filedata",
-      "community": 0,
+      "community": 43,
       "norm_label": "filedata"
     },
     {
@@ -1200,7 +1200,7 @@
       "source_location": "L18",
       "_origin": "ast",
       "id": "src_components_common_fileupload_fileuploadprops",
-      "community": 0,
+      "community": 43,
       "norm_label": "fileuploadprops"
     },
     {
@@ -1210,7 +1210,7 @@
       "source_location": "L29",
       "_origin": "ast",
       "id": "src_components_common_fileupload_fileuploadcomponent",
-      "community": 0,
+      "community": 43,
       "norm_label": "fileuploadcomponent()"
     },
     {
@@ -1220,7 +1220,7 @@
       "source_location": "L347",
       "_origin": "ast",
       "id": "src_components_common_fileupload_arepropsequal",
-      "community": 0,
+      "community": 43,
       "norm_label": "arepropsequal()"
     },
     {
@@ -1230,7 +1230,7 @@
       "source_location": "L365",
       "_origin": "ast",
       "id": "src_components_common_fileupload_fileupload",
-      "community": 0,
+      "community": 43,
       "norm_label": "fileupload"
     },
     {
@@ -1320,7 +1320,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "src_components_common_protectedroute",
-      "community": 7,
+      "community": 3,
       "norm_label": "protectedroute.tsx"
     },
     {
@@ -1330,7 +1330,7 @@
       "source_location": "L5",
       "_origin": "ast",
       "id": "src_components_common_protectedroute_protectedroute",
-      "community": 7,
+      "community": 3,
       "norm_label": "protectedroute()"
     },
     {
@@ -1450,7 +1450,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "src_components_layout_googlestatusbadge",
-      "community": 7,
+      "community": 6,
       "norm_label": "googlestatusbadge.tsx"
     },
     {
@@ -1460,7 +1460,7 @@
       "source_location": "L8",
       "_origin": "ast",
       "id": "src_components_layout_googlestatusbadge_googleconnectionstate",
-      "community": 7,
+      "community": 6,
       "norm_label": "googleconnectionstate"
     },
     {
@@ -1470,7 +1470,7 @@
       "source_location": "L10",
       "_origin": "ast",
       "id": "src_components_layout_googlestatusbadge_googlestatus",
-      "community": 7,
+      "community": 6,
       "norm_label": "googlestatus"
     },
     {
@@ -1480,7 +1480,7 @@
       "source_location": "L17",
       "_origin": "ast",
       "id": "src_components_layout_googlestatusbadge_scope_labels",
-      "community": 7,
+      "community": 6,
       "norm_label": "scope_labels"
     },
     {
@@ -1490,7 +1490,7 @@
       "source_location": "L22",
       "_origin": "ast",
       "id": "src_components_layout_googlestatusbadge_scopelabel",
-      "community": 7,
+      "community": 6,
       "norm_label": "scopelabel()"
     },
     {
@@ -1500,7 +1500,7 @@
       "source_location": "L28",
       "_origin": "ast",
       "id": "src_components_layout_googlestatusbadge_state_styles",
-      "community": 7,
+      "community": 6,
       "norm_label": "state_styles"
     },
     {
@@ -1510,7 +1510,7 @@
       "source_location": "L59",
       "_origin": "ast",
       "id": "src_components_layout_googlestatusbadge_googlestatusbadge",
-      "community": 7,
+      "community": 6,
       "norm_label": "googlestatusbadge()"
     },
     {
@@ -1520,7 +1520,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "src_components_layout_openaicreditbadge",
-      "community": 7,
+      "community": 3,
       "norm_label": "openaicreditbadge.tsx"
     },
     {
@@ -1530,7 +1530,7 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "src_components_layout_openaicreditbadge_openaicreditbadge",
-      "community": 7,
+      "community": 3,
       "norm_label": "openaicreditbadge()"
     },
     {
@@ -1540,7 +1540,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "src_components_layout_publiclayout",
-      "community": 0,
+      "community": 40,
       "norm_label": "publiclayout.tsx"
     },
     {
@@ -1550,7 +1550,7 @@
       "source_location": "L5",
       "_origin": "ast",
       "id": "src_components_layout_publiclayout_publiclayout",
-      "community": 0,
+      "community": 40,
       "norm_label": "publiclayout()"
     },
     {
@@ -1720,7 +1720,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "src_components_property_alerts_alertbatchmodal",
-      "community": 2,
+      "community": 17,
       "norm_label": "alertbatchmodal.tsx"
     },
     {
@@ -1730,7 +1730,7 @@
       "source_location": "L23",
       "_origin": "ast",
       "id": "src_components_property_alerts_alertbatchmodal_showerror",
-      "community": 2,
+      "community": 17,
       "norm_label": "showerror()"
     },
     {
@@ -1740,7 +1740,7 @@
       "source_location": "L28",
       "_origin": "ast",
       "id": "src_components_property_alerts_alertbatchmodal_props",
-      "community": 2,
+      "community": 17,
       "norm_label": "props"
     },
     {
@@ -1750,7 +1750,7 @@
       "source_location": "L41",
       "_origin": "ast",
       "id": "src_components_property_alerts_alertbatchmodal_whatsappbubble",
-      "community": 2,
+      "community": 17,
       "norm_label": "whatsappbubble()"
     },
     {
@@ -1760,7 +1760,7 @@
       "source_location": "L63",
       "_origin": "ast",
       "id": "src_components_property_alerts_alertbatchmodal_alertbatchmodal",
-      "community": 2,
+      "community": 17,
       "norm_label": "alertbatchmodal()"
     },
     {
@@ -1770,7 +1770,7 @@
       "source_location": "L73",
       "_origin": "ast",
       "id": "src_components_property_alerts_alertbatchmodal_header",
-      "community": 2,
+      "community": 17,
       "norm_label": "header()"
     },
     {
@@ -1780,7 +1780,7 @@
       "source_location": "L89",
       "_origin": "ast",
       "id": "src_components_property_alerts_alertbatchmodal_sendview",
-      "community": 2,
+      "community": 17,
       "norm_label": "sendview()"
     },
     {
@@ -1790,7 +1790,7 @@
       "source_location": "L375",
       "_origin": "ast",
       "id": "src_components_property_alerts_alertbatchmodal_candidaterow",
-      "community": 2,
+      "community": 17,
       "norm_label": "candidaterow()"
     },
     {
@@ -1800,7 +1800,7 @@
       "source_location": "L398",
       "_origin": "ast",
       "id": "src_components_property_alerts_alertbatchmodal_readonlyview",
-      "community": 2,
+      "community": 17,
       "norm_label": "readonlyview()"
     },
     {
@@ -1810,7 +1810,7 @@
       "source_location": "L524",
       "_origin": "ast",
       "id": "src_components_property_alerts_alertbatchmodal_stat",
-      "community": 2,
+      "community": 17,
       "norm_label": "stat()"
     },
     {
@@ -1820,7 +1820,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "src_components_property_alerts_alerttypes",
-      "community": 2,
+      "community": 17,
       "norm_label": "alerttypes.ts"
     },
     {
@@ -1830,7 +1830,7 @@
       "source_location": "L3",
       "_origin": "ast",
       "id": "src_components_property_alerts_alerttypes_matchlevel",
-      "community": 2,
+      "community": 17,
       "norm_label": "matchlevel"
     },
     {
@@ -1840,7 +1840,7 @@
       "source_location": "L4",
       "_origin": "ast",
       "id": "src_components_property_alerts_alerttypes_alertstatus",
-      "community": 2,
+      "community": 17,
       "norm_label": "alertstatus"
     },
     {
@@ -1850,7 +1850,7 @@
       "source_location": "L16",
       "_origin": "ast",
       "id": "src_components_property_alerts_alerttypes_alertcandidate",
-      "community": 2,
+      "community": 17,
       "norm_label": "alertcandidate"
     },
     {
@@ -1860,7 +1860,7 @@
       "source_location": "L28",
       "_origin": "ast",
       "id": "src_components_property_alerts_alerttypes_alertbatchsummary",
-      "community": 2,
+      "community": 17,
       "norm_label": "alertbatchsummary"
     },
     {
@@ -1870,7 +1870,7 @@
       "source_location": "L44",
       "_origin": "ast",
       "id": "src_components_property_alerts_alerttypes_alertpreview",
-      "community": 2,
+      "community": 17,
       "norm_label": "alertpreview"
     },
     {
@@ -1880,7 +1880,7 @@
       "source_location": "L61",
       "_origin": "ast",
       "id": "src_components_property_alerts_alerttypes_alertbatchdetail",
-      "community": 2,
+      "community": 17,
       "norm_label": "alertbatchdetail"
     },
     {
@@ -1890,7 +1890,7 @@
       "source_location": "L80",
       "_origin": "ast",
       "id": "src_components_property_alerts_alerttypes_sendalertresult",
-      "community": 2,
+      "community": 17,
       "norm_label": "sendalertresult"
     },
     {
@@ -1900,7 +1900,7 @@
       "source_location": "L90",
       "_origin": "ast",
       "id": "src_components_property_alerts_alerttypes_levels",
-      "community": 2,
+      "community": 17,
       "norm_label": "levels"
     },
     {
@@ -1910,7 +1910,7 @@
       "source_location": "L92",
       "_origin": "ast",
       "id": "src_components_property_alerts_alerttypes_level_labels",
-      "community": 2,
+      "community": 17,
       "norm_label": "level_labels"
     },
     {
@@ -1920,7 +1920,7 @@
       "source_location": "L93",
       "_origin": "ast",
       "id": "src_components_property_alerts_alerttypes_level_styles",
-      "community": 2,
+      "community": 17,
       "norm_label": "level_styles"
     },
     {
@@ -1930,7 +1930,7 @@
       "source_location": "L99",
       "_origin": "ast",
       "id": "src_components_property_alerts_alerttypes_exclusion_labels",
-      "community": 2,
+      "community": 17,
       "norm_label": "exclusion_labels"
     },
     {
@@ -1940,7 +1940,7 @@
       "source_location": "L107",
       "_origin": "ast",
       "id": "src_components_property_alerts_alerttypes_status_labels",
-      "community": 2,
+      "community": 17,
       "norm_label": "status_labels"
     },
     {
@@ -1950,7 +1950,7 @@
       "source_location": "L119",
       "_origin": "ast",
       "id": "src_components_property_alerts_alerttypes_status_styles",
-      "community": 2,
+      "community": 17,
       "norm_label": "status_styles"
     },
     {
@@ -1960,7 +1960,7 @@
       "source_location": "L134",
       "_origin": "ast",
       "id": "src_components_property_alerts_alerttypes_formatdatetime",
-      "community": 2,
+      "community": 17,
       "norm_label": "formatdatetime()"
     },
     {
@@ -1970,7 +1970,7 @@
       "source_location": "L139",
       "_origin": "ast",
       "id": "src_components_property_alerts_alerttypes_formatwhen",
-      "community": 2,
+      "community": 17,
       "norm_label": "formatwhen()"
     },
     {
@@ -1980,7 +1980,7 @@
       "source_location": "L150",
       "_origin": "ast",
       "id": "src_components_property_alerts_alerttypes_renderpreview",
-      "community": 2,
+      "community": 17,
       "norm_label": "renderpreview()"
     },
     {
@@ -1990,7 +1990,7 @@
       "source_location": "L154",
       "_origin": "ast",
       "id": "src_components_property_alerts_alerttypes_batchlabel",
-      "community": 2,
+      "community": 17,
       "norm_label": "batchlabel()"
     },
     {
@@ -2340,7 +2340,7 @@
       "source_location": "L195",
       "_origin": "ast",
       "id": "src_context_authcontext_useauth",
-      "community": 7,
+      "community": 3,
       "norm_label": "useauth()"
     },
     {
@@ -2620,7 +2620,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "src_pages_admin_leadcapturewidget",
-      "community": 7,
+      "community": 10,
       "norm_label": "leadcapturewidget.tsx"
     },
     {
@@ -2630,7 +2630,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "src_pages_admin_leadcapturewidget_totals",
-      "community": 7,
+      "community": 10,
       "norm_label": "totals"
     },
     {
@@ -2640,7 +2640,7 @@
       "source_location": "L15",
       "_origin": "ast",
       "id": "src_pages_admin_leadcapturewidget_leadcapturewidget",
-      "community": 7,
+      "community": 10,
       "norm_label": "leadcapturewidget()"
     },
     {
@@ -2650,7 +2650,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "src_pages_admin_noaccesspage",
-      "community": 7,
+      "community": 3,
       "norm_label": "noaccesspage.tsx"
     },
     {
@@ -2660,7 +2660,7 @@
       "source_location": "L5",
       "_origin": "ast",
       "id": "src_pages_admin_noaccesspage_noaccesspage",
-      "community": 7,
+      "community": 3,
       "norm_label": "noaccesspage()"
     },
     {
@@ -2670,7 +2670,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "src_pages_admin_notificationspage",
-      "community": 0,
+      "community": 40,
       "norm_label": "notificationspage.tsx"
     },
     {
@@ -2680,7 +2680,7 @@
       "source_location": "L6",
       "_origin": "ast",
       "id": "src_pages_admin_notificationspage_notificationitem",
-      "community": 0,
+      "community": 40,
       "norm_label": "notificationitem"
     },
     {
@@ -2690,7 +2690,7 @@
       "source_location": "L15",
       "_origin": "ast",
       "id": "src_pages_admin_notificationspage_notificationspage",
-      "community": 0,
+      "community": 40,
       "norm_label": "notificationspage()"
     },
     {
@@ -2700,7 +2700,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "src_pages_admin_profilepage",
-      "community": 0,
+      "community": 21,
       "norm_label": "profilepage.tsx"
     },
     {
@@ -2710,7 +2710,7 @@
       "source_location": "L8",
       "_origin": "ast",
       "id": "src_pages_admin_profilepage_role_labels",
-      "community": 0,
+      "community": 21,
       "norm_label": "role_labels"
     },
     {
@@ -2720,7 +2720,7 @@
       "source_location": "L15",
       "_origin": "ast",
       "id": "src_pages_admin_profilepage_profilepage",
-      "community": 0,
+      "community": 21,
       "norm_label": "profilepage()"
     },
     {
@@ -3020,7 +3020,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "src_pages_admin_blacklist_blacklistformpage",
-      "community": 0,
+      "community": 39,
       "norm_label": "blacklistformpage.tsx"
     },
     {
@@ -3030,7 +3030,7 @@
       "source_location": "L8",
       "_origin": "ast",
       "id": "src_pages_admin_blacklist_blacklistformpage_blacklistformvalues",
-      "community": 0,
+      "community": 39,
       "norm_label": "blacklistformvalues"
     },
     {
@@ -3040,7 +3040,7 @@
       "source_location": "L15",
       "_origin": "ast",
       "id": "src_pages_admin_blacklist_blacklistformpage_blacklistformpage",
-      "community": 0,
+      "community": 39,
       "norm_label": "blacklistformpage()"
     },
     {
@@ -3050,7 +3050,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "src_pages_admin_blacklist_blacklistmanagementpage",
-      "community": 0,
+      "community": 38,
       "norm_label": "blacklistmanagementpage.tsx"
     },
     {
@@ -3060,7 +3060,7 @@
       "source_location": "L8",
       "_origin": "ast",
       "id": "src_pages_admin_blacklist_blacklistmanagementpage_blacklistentry",
-      "community": 0,
+      "community": 38,
       "norm_label": "blacklistentry"
     },
     {
@@ -3070,7 +3070,7 @@
       "source_location": "L17",
       "_origin": "ast",
       "id": "src_pages_admin_blacklist_blacklistmanagementpage_blacklistmanagementpage",
-      "community": 0,
+      "community": 38,
       "norm_label": "blacklistmanagementpage()"
     },
     {
@@ -3080,7 +3080,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "src_pages_admin_clients_clientformpage",
-      "community": 0,
+      "community": 19,
       "norm_label": "clientformpage.tsx"
     },
     {
@@ -3090,7 +3090,7 @@
       "source_location": "L15",
       "_origin": "ast",
       "id": "src_pages_admin_clients_clientformpage_alertspreference",
-      "community": 0,
+      "community": 19,
       "norm_label": "alertspreference"
     },
     {
@@ -3100,7 +3100,7 @@
       "source_location": "L16",
       "_origin": "ast",
       "id": "src_pages_admin_clients_clientformpage_alerts_source_labels",
-      "community": 0,
+      "community": 19,
       "norm_label": "alerts_source_labels"
     },
     {
@@ -3110,7 +3110,7 @@
       "source_location": "L23",
       "_origin": "ast",
       "id": "src_pages_admin_clients_clientformpage_clientformpage",
-      "community": 0,
+      "community": 19,
       "norm_label": "clientformpage()"
     },
     {
@@ -3120,7 +3120,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "src_pages_admin_clients_clientrecommendationspanel",
-      "community": 17,
+      "community": 15,
       "norm_label": "clientrecommendationspanel.tsx"
     },
     {
@@ -3130,7 +3130,7 @@
       "source_location": "L8",
       "_origin": "ast",
       "id": "src_pages_admin_clients_clientrecommendationspanel_matchlevel",
-      "community": 17,
+      "community": 15,
       "norm_label": "matchlevel"
     },
     {
@@ -3140,7 +3140,7 @@
       "source_location": "L11",
       "_origin": "ast",
       "id": "src_pages_admin_clients_clientrecommendationspanel_clientcriteria",
-      "community": 17,
+      "community": 15,
       "norm_label": "clientcriteria"
     },
     {
@@ -3150,7 +3150,7 @@
       "source_location": "L35",
       "_origin": "ast",
       "id": "src_pages_admin_clients_clientrecommendationspanel_clientmatch",
-      "community": 17,
+      "community": 15,
       "norm_label": "clientmatch"
     },
     {
@@ -3160,7 +3160,7 @@
       "source_location": "L50",
       "_origin": "ast",
       "id": "src_pages_admin_clients_clientrecommendationspanel_level_badge",
-      "community": 17,
+      "community": 15,
       "norm_label": "level_badge"
     },
     {
@@ -3170,7 +3170,7 @@
       "source_location": "L55",
       "_origin": "ast",
       "id": "src_pages_admin_clients_clientrecommendationspanel_type_label",
-      "community": 17,
+      "community": 15,
       "norm_label": "type_label"
     },
     {
@@ -3180,7 +3180,7 @@
       "source_location": "L56",
       "_origin": "ast",
       "id": "src_pages_admin_clients_clientrecommendationspanel_intent_label",
-      "community": 17,
+      "community": 15,
       "norm_label": "intent_label"
     },
     {
@@ -3190,7 +3190,7 @@
       "source_location": "L58",
       "_origin": "ast",
       "id": "src_pages_admin_clients_clientrecommendationspanel_usd",
-      "community": 17,
+      "community": 15,
       "norm_label": "usd()"
     },
     {
@@ -3200,7 +3200,7 @@
       "source_location": "L60",
       "_origin": "ast",
       "id": "src_pages_admin_clients_clientrecommendationspanel_m2",
-      "community": 17,
+      "community": 15,
       "norm_label": "m2()"
     },
     {
@@ -3210,7 +3210,7 @@
       "source_location": "L63",
       "_origin": "ast",
       "id": "src_pages_admin_clients_clientrecommendationspanel_splitexplanation",
-      "community": 17,
+      "community": 15,
       "norm_label": "splitexplanation()"
     },
     {
@@ -3220,7 +3220,7 @@
       "source_location": "L69",
       "_origin": "ast",
       "id": "src_pages_admin_clients_clientrecommendationspanel_clientrecommendationspanel",
-      "community": 17,
+      "community": 15,
       "norm_label": "clientrecommendationspanel()"
     },
     {
@@ -3230,7 +3230,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "src_pages_admin_clients_clientsmanagementpage",
-      "community": 0,
+      "community": 19,
       "norm_label": "clientsmanagementpage.tsx"
     },
     {
@@ -3240,7 +3240,7 @@
       "source_location": "L11",
       "_origin": "ast",
       "id": "src_pages_admin_clients_clientsmanagementpage_client",
-      "community": 0,
+      "community": 19,
       "norm_label": "client"
     },
     {
@@ -3250,7 +3250,7 @@
       "source_location": "L25",
       "_origin": "ast",
       "id": "src_pages_admin_clients_clientsmanagementpage_googlepreviewcontact",
-      "community": 0,
+      "community": 19,
       "norm_label": "googlepreviewcontact"
     },
     {
@@ -3260,7 +3260,7 @@
       "source_location": "L36",
       "_origin": "ast",
       "id": "src_pages_admin_clients_clientsmanagementpage_googlecontactsyncpayload",
-      "community": 0,
+      "community": 19,
       "norm_label": "googlecontactsyncpayload"
     },
     {
@@ -3270,7 +3270,7 @@
       "source_location": "L37",
       "_origin": "ast",
       "id": "src_pages_admin_clients_clientsmanagementpage_googlecontactexclusionpayload",
-      "community": 0,
+      "community": 19,
       "norm_label": "googlecontactexclusionpayload"
     },
     {
@@ -3280,7 +3280,7 @@
       "source_location": "L39",
       "_origin": "ast",
       "id": "src_pages_admin_clients_clientsmanagementpage_googlepreviewresponse",
-      "community": 0,
+      "community": 19,
       "norm_label": "googlepreviewresponse"
     },
     {
@@ -3290,7 +3290,7 @@
       "source_location": "L52",
       "_origin": "ast",
       "id": "src_pages_admin_clients_clientsmanagementpage_syncresult",
-      "community": 0,
+      "community": 19,
       "norm_label": "syncresult"
     },
     {
@@ -3300,7 +3300,7 @@
       "source_location": "L60",
       "_origin": "ast",
       "id": "src_pages_admin_clients_clientsmanagementpage_page_size_options",
-      "community": 0,
+      "community": 19,
       "norm_label": "page_size_options"
     },
     {
@@ -3310,7 +3310,7 @@
       "source_location": "L62",
       "_origin": "ast",
       "id": "src_pages_admin_clients_clientsmanagementpage_clientsmanagementpage",
-      "community": 0,
+      "community": 19,
       "norm_label": "clientsmanagementpage()"
     },
     {
@@ -3320,7 +3320,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "src_pages_admin_clients_googleoauthcallbackpage",
-      "community": 0,
+      "community": 40,
       "norm_label": "googleoauthcallbackpage.tsx"
     },
     {
@@ -3330,7 +3330,7 @@
       "source_location": "L8",
       "_origin": "ast",
       "id": "src_pages_admin_clients_googleoauthcallbackpage_returnpath",
-      "community": 0,
+      "community": 40,
       "norm_label": "returnpath()"
     },
     {
@@ -3340,7 +3340,7 @@
       "source_location": "L10",
       "_origin": "ast",
       "id": "src_pages_admin_clients_googleoauthcallbackpage_googleoauthcallbackpage",
-      "community": 0,
+      "community": 40,
       "norm_label": "googleoauthcallbackpage()"
     },
     {
@@ -3580,7 +3580,7 @@
       "source_location": "L146",
       "_origin": "ast",
       "id": "src_pages_admin_configuration_agentsettingssection_agentview",
-      "community": 0,
+      "community": 44,
       "norm_label": "agentview"
     },
     {
@@ -3610,7 +3610,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "src_pages_admin_configuration_configurationpage",
-      "community": 0,
+      "community": 44,
       "norm_label": "configurationpage.tsx"
     },
     {
@@ -3620,7 +3620,7 @@
       "source_location": "L14",
       "_origin": "ast",
       "id": "src_pages_admin_configuration_configurationpage_configtab",
-      "community": 0,
+      "community": 44,
       "norm_label": "configtab"
     },
     {
@@ -3630,7 +3630,7 @@
       "source_location": "L17",
       "_origin": "ast",
       "id": "src_pages_admin_configuration_configurationpage_config_tabs",
-      "community": 0,
+      "community": 44,
       "norm_label": "config_tabs"
     },
     {
@@ -3640,7 +3640,7 @@
       "source_location": "L31",
       "_origin": "ast",
       "id": "src_pages_admin_configuration_configurationpage_agent_tabs",
-      "community": 0,
+      "community": 44,
       "norm_label": "agent_tabs"
     },
     {
@@ -3650,7 +3650,7 @@
       "source_location": "L34",
       "_origin": "ast",
       "id": "src_pages_admin_configuration_configurationpage_office_fields",
-      "community": 0,
+      "community": 44,
       "norm_label": "office_fields"
     },
     {
@@ -3660,7 +3660,7 @@
       "source_location": "L40",
       "_origin": "ast",
       "id": "src_pages_admin_configuration_configurationpage_configurationpage",
-      "community": 0,
+      "community": 44,
       "norm_label": "configurationpage()"
     },
     {
@@ -3670,7 +3670,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "src_pages_admin_configuration_connectionssection",
-      "community": 0,
+      "community": 41,
       "norm_label": "connectionssection.tsx"
     },
     {
@@ -3680,7 +3680,7 @@
       "source_location": "L10",
       "_origin": "ast",
       "id": "src_pages_admin_configuration_connectionssection_provider",
-      "community": 0,
+      "community": 41,
       "norm_label": "provider"
     },
     {
@@ -3690,7 +3690,7 @@
       "source_location": "L11",
       "_origin": "ast",
       "id": "src_pages_admin_configuration_connectionssection_status",
-      "community": 0,
+      "community": 41,
       "norm_label": "status"
     },
     {
@@ -3700,7 +3700,7 @@
       "source_location": "L13",
       "_origin": "ast",
       "id": "src_pages_admin_configuration_connectionssection_connectionview",
-      "community": 0,
+      "community": 41,
       "norm_label": "connectionview"
     },
     {
@@ -3710,7 +3710,7 @@
       "source_location": "L32",
       "_origin": "ast",
       "id": "src_pages_admin_configuration_connectionssection_metapageoption",
-      "community": 0,
+      "community": 41,
       "norm_label": "metapageoption"
     },
     {
@@ -3720,7 +3720,7 @@
       "source_location": "L47",
       "_origin": "ast",
       "id": "src_pages_admin_configuration_connectionssection_fields",
-      "community": 0,
+      "community": 41,
       "norm_label": "fields"
     },
     {
@@ -3730,7 +3730,7 @@
       "source_location": "L79",
       "_origin": "ast",
       "id": "src_pages_admin_configuration_connectionssection_help",
-      "community": 0,
+      "community": 41,
       "norm_label": "help"
     },
     {
@@ -3740,7 +3740,7 @@
       "source_location": "L86",
       "_origin": "ast",
       "id": "src_pages_admin_configuration_connectionssection_errortext",
-      "community": 0,
+      "community": 41,
       "norm_label": "errortext()"
     },
     {
@@ -3750,7 +3750,7 @@
       "source_location": "L92",
       "_origin": "ast",
       "id": "src_pages_admin_configuration_connectionssection_connectionssection",
-      "community": 0,
+      "community": 41,
       "norm_label": "connectionssection()"
     },
     {
@@ -3760,7 +3760,7 @@
       "source_location": "L175",
       "_origin": "ast",
       "id": "src_pages_admin_configuration_connectionssection_connectioncard",
-      "community": 0,
+      "community": 41,
       "norm_label": "connectioncard()"
     },
     {
@@ -3787,7 +3787,7 @@
       "label": "EMPTY",
       "file_type": "code",
       "source_file": "src/pages/admin/configuration/CreditInstitutionsSection.tsx",
-      "source_location": "L17",
+      "source_location": "L19",
       "_origin": "ast",
       "id": "src_pages_admin_configuration_creditinstitutionssection_empty",
       "community": 2,
@@ -3797,7 +3797,7 @@
       "label": "showError()",
       "file_type": "code",
       "source_file": "src/pages/admin/configuration/CreditInstitutionsSection.tsx",
-      "source_location": "L20",
+      "source_location": "L22",
       "_origin": "ast",
       "id": "src_pages_admin_configuration_creditinstitutionssection_showerror",
       "community": 2,
@@ -3807,7 +3807,7 @@
       "label": "CreditInstitutionsSection()",
       "file_type": "code",
       "source_file": "src/pages/admin/configuration/CreditInstitutionsSection.tsx",
-      "source_location": "L26",
+      "source_location": "L28",
       "_origin": "ast",
       "id": "src_pages_admin_configuration_creditinstitutionssection_creditinstitutionssection",
       "community": 2,
@@ -3820,7 +3820,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "src_pages_admin_configuration_integrationssection",
-      "community": 7,
+      "community": 3,
       "norm_label": "integrationssection.tsx"
     },
     {
@@ -3830,7 +3830,7 @@
       "source_location": "L10",
       "_origin": "ast",
       "id": "src_pages_admin_configuration_integrationssection_sourcestatus",
-      "community": 7,
+      "community": 3,
       "norm_label": "sourcestatus"
     },
     {
@@ -3840,7 +3840,7 @@
       "source_location": "L21",
       "_origin": "ast",
       "id": "src_pages_admin_configuration_integrationssection_failedevent",
-      "community": 7,
+      "community": 3,
       "norm_label": "failedevent"
     },
     {
@@ -3850,7 +3850,7 @@
       "source_location": "L31",
       "_origin": "ast",
       "id": "src_pages_admin_configuration_integrationssection_label",
-      "community": 7,
+      "community": 3,
       "norm_label": "label"
     },
     {
@@ -3860,7 +3860,7 @@
       "source_location": "L43",
       "_origin": "ast",
       "id": "src_pages_admin_configuration_integrationssection_integrationssection",
-      "community": 7,
+      "community": 3,
       "norm_label": "integrationssection()"
     },
     {
@@ -3870,7 +3870,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "src_pages_admin_configuration_openaibalancecard",
-      "community": 7,
+      "community": 3,
       "norm_label": "openaibalancecard.tsx"
     },
     {
@@ -3880,7 +3880,7 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "src_pages_admin_configuration_openaibalancecard_openaibalancecard",
-      "community": 7,
+      "community": 3,
       "norm_label": "openaibalancecard()"
     },
     {
@@ -4050,7 +4050,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "src_pages_admin_files_filesmanagementpage",
-      "community": 0,
+      "community": 38,
       "norm_label": "filesmanagementpage.tsx"
     },
     {
@@ -4060,7 +4060,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "src_pages_admin_files_filesmanagementpage_file",
-      "community": 0,
+      "community": 38,
       "norm_label": "file"
     },
     {
@@ -4070,7 +4070,7 @@
       "source_location": "L17",
       "_origin": "ast",
       "id": "src_pages_admin_files_filesmanagementpage_filesmanagementpage",
-      "community": 0,
+      "community": 38,
       "norm_label": "filesmanagementpage()"
     },
     {
@@ -4317,7 +4317,7 @@
       "label": "SKIP_LABEL",
       "file_type": "code",
       "source_file": "src/pages/admin/leads/LeadDetailPage.tsx",
-      "source_location": "L122",
+      "source_location": "L125",
       "_origin": "ast",
       "id": "src_pages_admin_leads_leaddetailpage_skip_label",
       "community": 3,
@@ -4327,7 +4327,7 @@
       "label": "PAUSE_REASON",
       "file_type": "code",
       "source_file": "src/pages/admin/leads/LeadDetailPage.tsx",
-      "source_location": "L130",
+      "source_location": "L133",
       "_origin": "ast",
       "id": "src_pages_admin_leads_leaddetailpage_pause_reason",
       "community": 3,
@@ -4337,7 +4337,7 @@
       "label": "FOLLOWUP_ANSWER",
       "file_type": "code",
       "source_file": "src/pages/admin/leads/LeadDetailPage.tsx",
-      "source_location": "L136",
+      "source_location": "L140",
       "_origin": "ast",
       "id": "src_pages_admin_leads_leaddetailpage_followup_answer",
       "community": 3,
@@ -4347,7 +4347,7 @@
       "label": "SENDER_LABEL",
       "file_type": "code",
       "source_file": "src/pages/admin/leads/LeadDetailPage.tsx",
-      "source_location": "L142",
+      "source_location": "L146",
       "_origin": "ast",
       "id": "src_pages_admin_leads_leaddetailpage_sender_label",
       "community": 3,
@@ -4357,7 +4357,7 @@
       "label": "escAttr()",
       "file_type": "code",
       "source_file": "src/pages/admin/leads/LeadDetailPage.tsx",
-      "source_location": "L145",
+      "source_location": "L149",
       "_origin": "ast",
       "id": "src_pages_admin_leads_leaddetailpage_escattr",
       "community": 3,
@@ -4367,7 +4367,7 @@
       "label": "showError()",
       "file_type": "code",
       "source_file": "src/pages/admin/leads/LeadDetailPage.tsx",
-      "source_location": "L148",
+      "source_location": "L152",
       "_origin": "ast",
       "id": "src_pages_admin_leads_leaddetailpage_showerror",
       "community": 3,
@@ -4377,7 +4377,7 @@
       "label": "describeEvent()",
       "file_type": "code",
       "source_file": "src/pages/admin/leads/LeadDetailPage.tsx",
-      "source_location": "L153",
+      "source_location": "L157",
       "_origin": "ast",
       "id": "src_pages_admin_leads_leaddetailpage_describeevent",
       "community": 3,
@@ -4387,7 +4387,7 @@
       "label": "LeadDetailPage()",
       "file_type": "code",
       "source_file": "src/pages/admin/leads/LeadDetailPage.tsx",
-      "source_location": "L188",
+      "source_location": "L194",
       "_origin": "ast",
       "id": "src_pages_admin_leads_leaddetailpage_leaddetailpage",
       "community": 3,
@@ -4400,7 +4400,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "src_pages_admin_leads_leadpropertypicker",
-      "community": 3,
+      "community": 42,
       "norm_label": "leadpropertypicker.tsx"
     },
     {
@@ -4410,7 +4410,7 @@
       "source_location": "L6",
       "_origin": "ast",
       "id": "src_pages_admin_leads_leadpropertypicker_props",
-      "community": 3,
+      "community": 42,
       "norm_label": "props"
     },
     {
@@ -4420,7 +4420,7 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "src_pages_admin_leads_leadpropertypicker_leadpropertypicker",
-      "community": 3,
+      "community": 42,
       "norm_label": "leadpropertypicker()"
     },
     {
@@ -4540,7 +4540,7 @@
       "source_location": "L9",
       "_origin": "ast",
       "id": "src_pages_admin_leads_deletelead_confirmanddeletelead",
-      "community": 0,
+      "community": 3,
       "norm_label": "confirmanddeletelead()"
     },
     {
@@ -4550,7 +4550,7 @@
       "source_location": "L39",
       "_origin": "ast",
       "id": "src_pages_admin_leads_deletelead_escapehtml",
-      "community": 0,
+      "community": 3,
       "norm_label": "escapehtml()"
     },
     {
@@ -4560,7 +4560,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "src_pages_admin_leads_propertyoption",
-      "community": 3,
+      "community": 42,
       "norm_label": "propertyoption.ts"
     },
     {
@@ -4570,7 +4570,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "src_pages_admin_leads_propertyoption_propertyoption",
-      "community": 3,
+      "community": 42,
       "norm_label": "propertyoption"
     },
     {
@@ -4580,7 +4580,7 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "src_pages_admin_leads_propertyoption_type",
-      "community": 3,
+      "community": 42,
       "norm_label": "type"
     },
     {
@@ -4590,7 +4590,7 @@
       "source_location": "L21",
       "_origin": "ast",
       "id": "src_pages_admin_leads_propertyoption_usd",
-      "community": 3,
+      "community": 42,
       "norm_label": "usd()"
     },
     {
@@ -4600,7 +4600,7 @@
       "source_location": "L27",
       "_origin": "ast",
       "id": "src_pages_admin_leads_propertyoption_propertylabel",
-      "community": 3,
+      "community": 42,
       "norm_label": "propertylabel()"
     },
     {
@@ -4657,7 +4657,7 @@
       "label": "Card()",
       "file_type": "code",
       "source_file": "src/pages/admin/my-work/MyWorkSection.tsx",
-      "source_location": "L18",
+      "source_location": "L19",
       "_origin": "ast",
       "id": "src_pages_admin_my_work_myworksection_card",
       "community": 1,
@@ -4667,7 +4667,7 @@
       "label": "Rows()",
       "file_type": "code",
       "source_file": "src/pages/admin/my-work/MyWorkSection.tsx",
-      "source_location": "L31",
+      "source_location": "L32",
       "_origin": "ast",
       "id": "src_pages_admin_my_work_myworksection_rows",
       "community": 1,
@@ -4677,7 +4677,7 @@
       "label": "Props",
       "file_type": "code",
       "source_file": "src/pages/admin/my-work/MyWorkSection.tsx",
-      "source_location": "L45",
+      "source_location": "L46",
       "_origin": "ast",
       "id": "src_pages_admin_my_work_myworksection_props",
       "community": 1,
@@ -4687,7 +4687,7 @@
       "label": "MyWorkSection()",
       "file_type": "code",
       "source_file": "src/pages/admin/my-work/MyWorkSection.tsx",
-      "source_location": "L53",
+      "source_location": "L54",
       "_origin": "ast",
       "id": "src_pages_admin_my_work_myworksection_myworksection",
       "community": 1,
@@ -4697,7 +4697,7 @@
       "label": "CREATE",
       "file_type": "code",
       "source_file": "src/pages/admin/my-work/MyWorkSection.tsx",
-      "source_location": "L256",
+      "source_location": "L279",
       "_origin": "ast",
       "id": "src_pages_admin_my_work_myworksection_create",
       "community": 1,
@@ -4937,7 +4937,7 @@
       "label": "WorkTask",
       "file_type": "code",
       "source_file": "src/pages/admin/my-work/myWorkTypes.ts",
-      "source_location": "L21",
+      "source_location": "L23",
       "_origin": "ast",
       "id": "src_pages_admin_my_work_myworktypes_worktask",
       "community": 1,
@@ -4947,17 +4947,17 @@
       "label": "MyWork",
       "file_type": "code",
       "source_file": "src/pages/admin/my-work/myWorkTypes.ts",
-      "source_location": "L23",
+      "source_location": "L25",
       "_origin": "ast",
       "id": "src_pages_admin_my_work_myworktypes_mywork",
-      "community": 3,
+      "community": 1,
       "norm_label": "mywork"
     },
     {
       "label": "OutcomeTarget",
       "file_type": "code",
       "source_file": "src/pages/admin/my-work/myWorkTypes.ts",
-      "source_location": "L33",
+      "source_location": "L35",
       "_origin": "ast",
       "id": "src_pages_admin_my_work_myworktypes_outcometarget",
       "community": 1,
@@ -4967,11 +4967,31 @@
       "label": "processPath()",
       "file_type": "code",
       "source_file": "src/pages/admin/my-work/myWorkTypes.ts",
-      "source_location": "L37",
+      "source_location": "L39",
       "_origin": "ast",
       "id": "src_pages_admin_my_work_myworktypes_processpath",
       "community": 1,
       "norm_label": "processpath()"
+    },
+    {
+      "label": "myWorkUi.test.ts",
+      "file_type": "code",
+      "source_file": "src/pages/admin/my-work/myWorkUi.test.ts",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "src_pages_admin_my_work_myworkui_test",
+      "community": 1,
+      "norm_label": "myworkui.test.ts"
+    },
+    {
+      "label": "call()",
+      "file_type": "code",
+      "source_file": "src/pages/admin/my-work/myWorkUi.test.ts",
+      "source_location": "L5",
+      "_origin": "ast",
+      "id": "src_pages_admin_my_work_myworkui_test_call",
+      "community": 1,
+      "norm_label": "call()"
     },
     {
       "label": "myWorkUi.ts",
@@ -5020,7 +5040,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "src_pages_admin_processes_processespage",
-      "community": 0,
+      "community": 39,
       "norm_label": "processespage.tsx"
     },
     {
@@ -5030,7 +5050,7 @@
       "source_location": "L13",
       "_origin": "ast",
       "id": "src_pages_admin_processes_processespage_expense",
-      "community": 0,
+      "community": 39,
       "norm_label": "expense"
     },
     {
@@ -5040,7 +5060,7 @@
       "source_location": "L14",
       "_origin": "ast",
       "id": "src_pages_admin_processes_processespage_processfile",
-      "community": 0,
+      "community": 39,
       "norm_label": "processfile"
     },
     {
@@ -5050,7 +5070,7 @@
       "source_location": "L15",
       "_origin": "ast",
       "id": "src_pages_admin_processes_processespage_process",
-      "community": 0,
+      "community": 39,
       "norm_label": "process"
     },
     {
@@ -5060,7 +5080,7 @@
       "source_location": "L28",
       "_origin": "ast",
       "id": "src_pages_admin_processes_processespage_formdata",
-      "community": 0,
+      "community": 39,
       "norm_label": "formdata"
     },
     {
@@ -5070,7 +5090,7 @@
       "source_location": "L38",
       "_origin": "ast",
       "id": "src_pages_admin_processes_processespage_detailmodal",
-      "community": 0,
+      "community": 39,
       "norm_label": "detailmodal()"
     },
     {
@@ -5080,7 +5100,7 @@
       "source_location": "L176",
       "_origin": "ast",
       "id": "src_pages_admin_processes_processespage_formmodal",
-      "community": 0,
+      "community": 39,
       "norm_label": "formmodal()"
     },
     {
@@ -5090,7 +5110,7 @@
       "source_location": "L398",
       "_origin": "ast",
       "id": "src_pages_admin_processes_processespage_processespage",
-      "community": 0,
+      "community": 39,
       "norm_label": "processespage()"
     },
     {
@@ -5370,7 +5390,7 @@
       "source_location": "L14",
       "_origin": "ast",
       "id": "src_pages_admin_profiles_profileformpage_profileformpage",
-      "community": 0,
+      "community": 40,
       "norm_label": "profileformpage()"
     },
     {
@@ -5380,7 +5400,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "src_pages_admin_profiles_profilesmanagementpage",
-      "community": 0,
+      "community": 38,
       "norm_label": "profilesmanagementpage.tsx"
     },
     {
@@ -5390,7 +5410,7 @@
       "source_location": "L9",
       "_origin": "ast",
       "id": "src_pages_admin_profiles_profilesmanagementpage_profilesmanagementpage",
-      "community": 0,
+      "community": 38,
       "norm_label": "profilesmanagementpage()"
     },
     {
@@ -5610,7 +5630,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "src_pages_admin_properties_propertyalertssection",
-      "community": 2,
+      "community": 17,
       "norm_label": "propertyalertssection.tsx"
     },
     {
@@ -5620,7 +5640,7 @@
       "source_location": "L8",
       "_origin": "ast",
       "id": "src_pages_admin_properties_propertyalertssection_modalstate",
-      "community": 2,
+      "community": 17,
       "norm_label": "modalstate"
     },
     {
@@ -5630,7 +5650,7 @@
       "source_location": "L14",
       "_origin": "ast",
       "id": "src_pages_admin_properties_propertyalertssection_propertyalertssection",
-      "community": 2,
+      "community": 17,
       "norm_label": "propertyalertssection()"
     },
     {
@@ -5750,7 +5770,7 @@
       "source_location": "L15",
       "_origin": "ast",
       "id": "src_pages_admin_properties_propertychecklistsummary_propertychecklistsummary",
-      "community": 19,
+      "community": 16,
       "norm_label": "propertychecklistsummary()"
     },
     {
@@ -5810,7 +5830,7 @@
       "source_location": "L87",
       "_origin": "ast",
       "id": "src_pages_admin_properties_propertyformpage_propertyformpage",
-      "community": 0,
+      "community": 10,
       "norm_label": "propertyformpage()"
     },
     {
@@ -5860,7 +5880,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "src_pages_admin_properties_propertyviewpage",
-      "community": 19,
+      "community": 10,
       "norm_label": "propertyviewpage.tsx"
     },
     {
@@ -5870,7 +5890,7 @@
       "source_location": "L17",
       "_origin": "ast",
       "id": "src_pages_admin_properties_propertyviewpage_galleryimage",
-      "community": 19,
+      "community": 10,
       "norm_label": "galleryimage"
     },
     {
@@ -5880,7 +5900,7 @@
       "source_location": "L19",
       "_origin": "ast",
       "id": "src_pages_admin_properties_propertyviewpage_imagelightbox",
-      "community": 19,
+      "community": 10,
       "norm_label": "imagelightbox()"
     },
     {
@@ -5890,7 +5910,7 @@
       "source_location": "L110",
       "_origin": "ast",
       "id": "src_pages_admin_properties_propertyviewpage_interestlevel",
-      "community": 19,
+      "community": 10,
       "norm_label": "interestlevel"
     },
     {
@@ -5900,7 +5920,7 @@
       "source_location": "L111",
       "_origin": "ast",
       "id": "src_pages_admin_properties_propertyviewpage_interest_levels",
-      "community": 19,
+      "community": 10,
       "norm_label": "interest_levels"
     },
     {
@@ -5910,7 +5930,7 @@
       "source_location": "L117",
       "_origin": "ast",
       "id": "src_pages_admin_properties_propertyviewpage_interest_level_rank",
-      "community": 19,
+      "community": 10,
       "norm_label": "interest_level_rank"
     },
     {
@@ -5920,7 +5940,7 @@
       "source_location": "L123",
       "_origin": "ast",
       "id": "src_pages_admin_properties_propertyviewpage_clientsummary",
-      "community": 19,
+      "community": 10,
       "norm_label": "clientsummary"
     },
     {
@@ -5930,7 +5950,7 @@
       "source_location": "L124",
       "_origin": "ast",
       "id": "src_pages_admin_properties_propertyviewpage_propertyinterest",
-      "community": 19,
+      "community": 10,
       "norm_label": "propertyinterest"
     },
     {
@@ -5940,7 +5960,7 @@
       "source_location": "L134",
       "_origin": "ast",
       "id": "src_pages_admin_properties_propertyviewpage_interestformmodal",
-      "community": 19,
+      "community": 10,
       "norm_label": "interestformmodal()"
     },
     {
@@ -5950,7 +5970,7 @@
       "source_location": "L242",
       "_origin": "ast",
       "id": "src_pages_admin_properties_propertyviewpage_propertyviewpage",
-      "community": 0,
+      "community": 10,
       "norm_label": "propertyviewpage()"
     },
     {
@@ -5970,7 +5990,7 @@
       "source_location": "L16",
       "_origin": "ast",
       "id": "src_pages_admin_social_posts_socialpostspage_showerror",
-      "community": 2,
+      "community": 3,
       "norm_label": "showerror()"
     },
     {
@@ -5980,7 +6000,7 @@
       "source_location": "L22",
       "_origin": "ast",
       "id": "src_pages_admin_social_posts_socialpostspage_socialpostspage",
-      "community": 0,
+      "community": 38,
       "norm_label": "socialpostspage()"
     },
     {
@@ -5990,7 +6010,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "src_pages_admin_users_userformpage",
-      "community": 0,
+      "community": 21,
       "norm_label": "userformpage.tsx"
     },
     {
@@ -6000,7 +6020,7 @@
       "source_location": "L10",
       "_origin": "ast",
       "id": "src_pages_admin_users_userformpage_userformpage",
-      "community": 0,
+      "community": 21,
       "norm_label": "userformpage()"
     },
     {
@@ -6010,7 +6030,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "src_pages_admin_users_usersmanagementpage",
-      "community": 0,
+      "community": 38,
       "norm_label": "usersmanagementpage.tsx"
     },
     {
@@ -6020,7 +6040,7 @@
       "source_location": "L8",
       "_origin": "ast",
       "id": "src_pages_admin_users_usersmanagementpage_user",
-      "community": 0,
+      "community": 38,
       "norm_label": "user"
     },
     {
@@ -6030,7 +6050,7 @@
       "source_location": "L21",
       "_origin": "ast",
       "id": "src_pages_admin_users_usersmanagementpage_usersmanagementpage",
-      "community": 0,
+      "community": 38,
       "norm_label": "usersmanagementpage()"
     },
     {
@@ -6220,7 +6240,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "src_services_api",
-      "community": 10,
+      "community": 21,
       "norm_label": "api.ts"
     },
     {
@@ -6230,7 +6250,7 @@
       "source_location": "L11",
       "_origin": "ast",
       "id": "src_services_api_formatfilesizemb",
-      "community": 0,
+      "community": 43,
       "norm_label": "formatfilesizemb()"
     },
     {
@@ -6240,7 +6260,7 @@
       "source_location": "L33",
       "_origin": "ast",
       "id": "src_services_api_env_api_base",
-      "community": 10,
+      "community": 21,
       "norm_label": "env_api_base"
     },
     {
@@ -6250,7 +6270,7 @@
       "source_location": "L37",
       "_origin": "ast",
       "id": "src_services_api_normalizedbase",
-      "community": 10,
+      "community": 21,
       "norm_label": "normalizedbase"
     },
     {
@@ -6300,7 +6320,7 @@
       "source_location": "L122",
       "_origin": "ast",
       "id": "src_services_api_humanizeaxioserror",
-      "community": 2,
+      "community": 3,
       "norm_label": "humanizeaxioserror()"
     },
     {
@@ -6320,7 +6340,7 @@
       "source_location": "L192",
       "_origin": "ast",
       "id": "src_services_api_auth_routes",
-      "community": 10,
+      "community": 21,
       "norm_label": "auth_routes"
     },
     {
@@ -6330,7 +6350,7 @@
       "source_location": "L195",
       "_origin": "ast",
       "id": "src_services_api_navigation",
-      "community": 10,
+      "community": 21,
       "norm_label": "navigation"
     },
     {
@@ -6340,7 +6360,7 @@
       "source_location": "L199",
       "_origin": "ast",
       "id": "src_services_api_getstoredtoken",
-      "community": 10,
+      "community": 21,
       "norm_label": "getstoredtoken()"
     },
     {
@@ -6350,7 +6370,7 @@
       "source_location": "L200",
       "_origin": "ast",
       "id": "src_services_api_getstoredrefreshtoken",
-      "community": 10,
+      "community": 21,
       "norm_label": "getstoredrefreshtoken()"
     },
     {
@@ -6360,7 +6380,7 @@
       "source_location": "L203",
       "_origin": "ast",
       "id": "src_services_api_clearstoredsession",
-      "community": 10,
+      "community": 21,
       "norm_label": "clearstoredsession()"
     },
     {
@@ -6370,7 +6390,7 @@
       "source_location": "L218",
       "_origin": "ast",
       "id": "src_services_api_storesessiontokens",
-      "community": 0,
+      "community": 21,
       "norm_label": "storesessiontokens()"
     },
     {
@@ -6380,7 +6400,7 @@
       "source_location": "L223",
       "_origin": "ast",
       "id": "src_services_api_safehttpurl",
-      "community": 1,
+      "community": 10,
       "norm_label": "safehttpurl()"
     },
     {
@@ -6390,7 +6410,7 @@
       "source_location": "L226",
       "_origin": "ast",
       "id": "src_services_api_setstoredtokens",
-      "community": 10,
+      "community": 21,
       "norm_label": "setstoredtokens()"
     },
     {
@@ -6590,7 +6610,7 @@
       "source_location": "L30",
       "_origin": "ast",
       "id": "src_types_permissions_profile",
-      "community": 0,
+      "community": 21,
       "norm_label": "profile"
     },
     {
@@ -6640,7 +6660,7 @@
       "source_location": "L13",
       "_origin": "ast",
       "id": "src_utils_alerts_alertconfirm",
-      "community": 0,
+      "community": 38,
       "norm_label": "alertconfirm()"
     },
     {
@@ -6650,7 +6670,7 @@
       "source_location": "L16",
       "_origin": "ast",
       "id": "src_utils_alerts_toastsuccess",
-      "community": 0,
+      "community": 39,
       "norm_label": "toastsuccess()"
     },
     {
@@ -6820,7 +6840,7 @@
       "source_location": "L100",
       "_origin": "ast",
       "id": "src_utils_leadlabels_formatdatetime",
-      "community": 7,
+      "community": 3,
       "norm_label": "formatdatetime()"
     },
     {
@@ -6830,7 +6850,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "src_utils_openaiusage",
-      "community": 7,
+      "community": 3,
       "norm_label": "openaiusage.ts"
     },
     {
@@ -6840,7 +6860,7 @@
       "source_location": "L2",
       "_origin": "ast",
       "id": "src_utils_openaiusage_openaiusagesummary",
-      "community": 7,
+      "community": 3,
       "norm_label": "openaiusagesummary"
     },
     {
@@ -6850,7 +6870,7 @@
       "source_location": "L22",
       "_origin": "ast",
       "id": "src_utils_openaiusage_formatusd",
-      "community": 7,
+      "community": 3,
       "norm_label": "formatusd()"
     },
     {
@@ -6860,7 +6880,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "src_utils_phoneformatter",
-      "community": 0,
+      "community": 19,
       "norm_label": "phoneformatter.ts"
     },
     {
@@ -6870,7 +6890,7 @@
       "source_location": "L11",
       "_origin": "ast",
       "id": "src_utils_phoneformatter_phonecountryoption",
-      "community": 0,
+      "community": 19,
       "norm_label": "phonecountryoption"
     },
     {
@@ -6880,7 +6900,7 @@
       "source_location": "L22",
       "_origin": "ast",
       "id": "src_utils_phoneformatter_phone_country_options",
-      "community": 0,
+      "community": 19,
       "norm_label": "phone_country_options"
     },
     {
@@ -6890,7 +6910,7 @@
       "source_location": "L39",
       "_origin": "ast",
       "id": "src_utils_phoneformatter_formatphonenumber",
-      "community": 0,
+      "community": 19,
       "norm_label": "formatphonenumber()"
     },
     {
@@ -6900,7 +6920,7 @@
       "source_location": "L80",
       "_origin": "ast",
       "id": "src_utils_phoneformatter_validatephonenumber",
-      "community": 0,
+      "community": 19,
       "norm_label": "validatephonenumber()"
     },
     {
@@ -6910,7 +6930,7 @@
       "source_location": "L85",
       "_origin": "ast",
       "id": "src_utils_phoneformatter_getformattedphonenumber",
-      "community": 0,
+      "community": 19,
       "norm_label": "getformattedphonenumber()"
     },
     {
@@ -14912,7 +14932,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/pages/admin/configuration/CreditInstitutionsSection.tsx",
-      "source_location": "L27",
+      "source_location": "L29",
       "weight": 1.0,
       "source": "src_pages_admin_configuration_creditinstitutionssection_creditinstitutionssection",
       "target": "src_context_authcontext_useauth"
@@ -15055,7 +15075,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/pages/admin/leads/LeadDetailPage.tsx",
-      "source_location": "L192",
+      "source_location": "L198",
       "weight": 1.0,
       "source": "src_pages_admin_leads_leaddetailpage_leaddetailpage",
       "target": "src_context_authcontext_useauth"
@@ -15121,7 +15141,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/pages/admin/my-work/MyWorkSection.tsx",
-      "source_location": "L54",
+      "source_location": "L55",
       "weight": 1.0,
       "source": "src_pages_admin_my_work_myworksection_myworksection",
       "target": "src_context_authcontext_useauth"
@@ -16427,7 +16447,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "src/pages/admin/my-work/MyWorkSection.tsx",
-      "source_location": "L8",
+      "source_location": "L9",
       "weight": 1.0,
       "source": "src_pages_admin_my_work_myworksection",
       "target": "src_pages_admin_appointments_appointmentmodal",
@@ -17090,7 +17110,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "src/pages/admin/my-work/MyWorkSection.tsx",
-      "source_location": "L9",
+      "source_location": "L10",
       "weight": 1.0,
       "source": "src_pages_admin_my_work_myworksection",
       "target": "src_pages_admin_appointments_appointmenttypes",
@@ -17200,7 +17220,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "src/pages/admin/my-work/MyWorkSection.tsx",
-      "source_location": "L9",
+      "source_location": "L10",
       "weight": 1.0,
       "source": "src_pages_admin_my_work_myworksection",
       "target": "src_pages_admin_appointments_appointmenttypes_advisor",
@@ -17298,8 +17318,30 @@
       "relation": "imports",
       "context": "import",
       "confidence": "EXTRACTED",
+      "source_file": "src/pages/admin/leads/LeadDetailPage.tsx",
+      "source_location": "L22",
+      "weight": 1.0,
+      "source": "src_pages_admin_leads_leaddetailpage",
+      "target": "src_pages_admin_appointments_appointmenttypes_formatec",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/pages/admin/leads/LeadDetailPage.tsx",
+      "source_location": "L179",
+      "weight": 1.0,
+      "source": "src_pages_admin_leads_leaddetailpage_describeevent",
+      "target": "src_pages_admin_appointments_appointmenttypes_formatec",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
       "source_file": "src/pages/admin/my-work/MyWorkSection.tsx",
-      "source_location": "L9",
+      "source_location": "L10",
       "weight": 1.0,
       "source": "src_pages_admin_my_work_myworksection",
       "target": "src_pages_admin_appointments_appointmenttypes_formatec",
@@ -17311,7 +17353,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/pages/admin/my-work/MyWorkSection.tsx",
-      "source_location": "L211",
+      "source_location": "L234",
       "weight": 1.0,
       "source": "src_pages_admin_my_work_myworksection_myworksection",
       "target": "src_pages_admin_appointments_appointmenttypes_formatec"
@@ -17333,7 +17375,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/pages/admin/my-work/myWorkUi.ts",
-      "source_location": "L15",
+      "source_location": "L14",
       "weight": 1.0,
       "source": "src_pages_admin_my_work_myworkui_tasktext",
       "target": "src_pages_admin_appointments_appointmenttypes_formatec"
@@ -19464,7 +19506,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/pages/admin/configuration/CreditInstitutionsSection.tsx",
-      "source_location": "L26",
+      "source_location": "L28",
       "weight": 1.0,
       "source": "src_pages_admin_configuration_creditinstitutionssection",
       "target": "src_pages_admin_configuration_creditinstitutionssection_creditinstitutionssection",
@@ -19474,7 +19516,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/pages/admin/configuration/CreditInstitutionsSection.tsx",
-      "source_location": "L17",
+      "source_location": "L19",
       "weight": 1.0,
       "source": "src_pages_admin_configuration_creditinstitutionssection",
       "target": "src_pages_admin_configuration_creditinstitutionssection_empty",
@@ -19484,7 +19526,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/pages/admin/configuration/CreditInstitutionsSection.tsx",
-      "source_location": "L20",
+      "source_location": "L22",
       "weight": 1.0,
       "source": "src_pages_admin_configuration_creditinstitutionssection",
       "target": "src_pages_admin_configuration_creditinstitutionssection_showerror",
@@ -19605,7 +19647,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "src/pages/admin/configuration/CreditInstitutionsSection.tsx",
-      "source_location": "L73",
+      "source_location": "L80",
       "weight": 1.0,
       "source": "src_pages_admin_configuration_creditinstitutionssection_creditinstitutionssection",
       "target": "src_pages_admin_configuration_creditinstitutionssection_showerror",
@@ -19616,7 +19658,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "src/pages/admin/configuration/CreditInstitutionsSection.tsx",
-      "source_location": "L21",
+      "source_location": "L23",
       "weight": 1.0,
       "source": "src_pages_admin_configuration_creditinstitutionssection_showerror",
       "target": "src_services_api_humanizeaxioserror",
@@ -19627,7 +19669,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "src/pages/admin/configuration/CreditInstitutionsSection.tsx",
-      "source_location": "L22",
+      "source_location": "L24",
       "weight": 1.0,
       "source": "src_pages_admin_configuration_creditinstitutionssection_showerror",
       "target": "src_utils_alerts_toasterror",
@@ -19639,7 +19681,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/pages/admin/configuration/CreditInstitutionsSection.tsx",
-      "source_location": "L48",
+      "source_location": "L50",
       "weight": 1.0,
       "source": "src_pages_admin_configuration_creditinstitutionssection_creditinstitutionssection",
       "target": "src_pages_admin_configuration_creditrate_formatrate"
@@ -19650,7 +19692,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/pages/admin/configuration/CreditInstitutionsSection.tsx",
-      "source_location": "L54",
+      "source_location": "L56",
       "weight": 1.0,
       "source": "src_pages_admin_configuration_creditinstitutionssection_creditinstitutionssection",
       "target": "src_pages_admin_configuration_creditrate_parserate"
@@ -19661,7 +19703,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/pages/admin/configuration/CreditInstitutionsSection.tsx",
-      "source_location": "L89",
+      "source_location": "L96",
       "weight": 1.0,
       "source": "src_pages_admin_configuration_creditinstitutionssection_creditinstitutionssection",
       "target": "src_utils_alerts_alertconfirm"
@@ -19672,7 +19714,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/pages/admin/configuration/CreditInstitutionsSection.tsx",
-      "source_location": "L56",
+      "source_location": "L58",
       "weight": 1.0,
       "source": "src_pages_admin_configuration_creditinstitutionssection_creditinstitutionssection",
       "target": "src_utils_alerts_toasterror"
@@ -19683,7 +19725,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/pages/admin/configuration/CreditInstitutionsSection.tsx",
-      "source_location": "L65",
+      "source_location": "L72",
       "weight": 1.0,
       "source": "src_pages_admin_configuration_creditinstitutionssection_creditinstitutionssection",
       "target": "src_utils_alerts_toastsuccess"
@@ -21186,7 +21228,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/pages/admin/leads/LeadDetailPage.tsx",
-      "source_location": "L153",
+      "source_location": "L157",
       "weight": 1.0,
       "source": "src_pages_admin_leads_leaddetailpage",
       "target": "src_pages_admin_leads_leaddetailpage_describeevent",
@@ -21196,7 +21238,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/pages/admin/leads/LeadDetailPage.tsx",
-      "source_location": "L145",
+      "source_location": "L149",
       "weight": 1.0,
       "source": "src_pages_admin_leads_leaddetailpage",
       "target": "src_pages_admin_leads_leaddetailpage_escattr",
@@ -21216,7 +21258,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/pages/admin/leads/LeadDetailPage.tsx",
-      "source_location": "L136",
+      "source_location": "L140",
       "weight": 1.0,
       "source": "src_pages_admin_leads_leaddetailpage",
       "target": "src_pages_admin_leads_leaddetailpage_followup_answer",
@@ -21246,7 +21288,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/pages/admin/leads/LeadDetailPage.tsx",
-      "source_location": "L188",
+      "source_location": "L194",
       "weight": 1.0,
       "source": "src_pages_admin_leads_leaddetailpage",
       "target": "src_pages_admin_leads_leaddetailpage_leaddetailpage",
@@ -21266,7 +21308,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/pages/admin/leads/LeadDetailPage.tsx",
-      "source_location": "L130",
+      "source_location": "L133",
       "weight": 1.0,
       "source": "src_pages_admin_leads_leaddetailpage",
       "target": "src_pages_admin_leads_leaddetailpage_pause_reason",
@@ -21276,7 +21318,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/pages/admin/leads/LeadDetailPage.tsx",
-      "source_location": "L142",
+      "source_location": "L146",
       "weight": 1.0,
       "source": "src_pages_admin_leads_leaddetailpage",
       "target": "src_pages_admin_leads_leaddetailpage_sender_label",
@@ -21286,7 +21328,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/pages/admin/leads/LeadDetailPage.tsx",
-      "source_location": "L148",
+      "source_location": "L152",
       "weight": 1.0,
       "source": "src_pages_admin_leads_leaddetailpage",
       "target": "src_pages_admin_leads_leaddetailpage_showerror",
@@ -21296,7 +21338,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/pages/admin/leads/LeadDetailPage.tsx",
-      "source_location": "L122",
+      "source_location": "L125",
       "weight": 1.0,
       "source": "src_pages_admin_leads_leaddetailpage",
       "target": "src_pages_admin_leads_leaddetailpage_skip_label",
@@ -21548,7 +21590,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "src/pages/admin/leads/LeadDetailPage.tsx",
-      "source_location": "L275",
+      "source_location": "L281",
       "weight": 1.0,
       "source": "src_pages_admin_leads_leaddetailpage_leaddetailpage",
       "target": "src_pages_admin_leads_leaddetailpage_escattr",
@@ -21559,7 +21601,7 @@
       "context": "argument",
       "confidence": "INFERRED",
       "source_file": "src/pages/admin/leads/LeadDetailPage.tsx",
-      "source_location": "L219",
+      "source_location": "L225",
       "weight": 1.0,
       "source": "src_pages_admin_leads_leaddetailpage_leaddetailpage",
       "target": "src_pages_admin_leads_leaddetailpage_showerror",
@@ -21570,7 +21612,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "src/pages/admin/leads/LeadDetailPage.tsx",
-      "source_location": "L149",
+      "source_location": "L153",
       "weight": 1.0,
       "source": "src_pages_admin_leads_leaddetailpage_showerror",
       "target": "src_services_api_humanizeaxioserror",
@@ -21581,7 +21623,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "src/pages/admin/leads/LeadDetailPage.tsx",
-      "source_location": "L150",
+      "source_location": "L154",
       "weight": 1.0,
       "source": "src_pages_admin_leads_leaddetailpage_showerror",
       "target": "src_utils_alerts_toasterror",
@@ -21592,7 +21634,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "src/pages/admin/leads/LeadDetailPage.tsx",
-      "source_location": "L164",
+      "source_location": "L168",
       "weight": 1.0,
       "source": "src_pages_admin_leads_leaddetailpage_describeevent",
       "target": "src_utils_leadlabels_formatdatetime",
@@ -21603,7 +21645,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "src/pages/admin/leads/LeadDetailPage.tsx",
-      "source_location": "L525",
+      "source_location": "L531",
       "weight": 1.0,
       "source": "src_pages_admin_leads_leaddetailpage_leaddetailpage",
       "target": "src_pages_admin_leads_leaddetailpage_describeevent",
@@ -21615,7 +21657,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/pages/admin/leads/LeadDetailPage.tsx",
-      "source_location": "L303",
+      "source_location": "L309",
       "weight": 1.0,
       "source": "src_pages_admin_leads_leaddetailpage_leaddetailpage",
       "target": "src_pages_admin_leads_deletelead_confirmanddeletelead"
@@ -21626,7 +21668,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/pages/admin/leads/LeadDetailPage.tsx",
-      "source_location": "L429",
+      "source_location": "L435",
       "weight": 1.0,
       "source": "src_pages_admin_leads_leaddetailpage_leaddetailpage",
       "target": "src_pages_admin_leads_propertyoption_propertylabel"
@@ -21637,7 +21679,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/pages/admin/leads/LeadDetailPage.tsx",
-      "source_location": "L252",
+      "source_location": "L258",
       "weight": 1.0,
       "source": "src_pages_admin_leads_leaddetailpage_leaddetailpage",
       "target": "src_utils_alerts_toastsuccess"
@@ -21648,7 +21690,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/pages/admin/leads/LeadDetailPage.tsx",
-      "source_location": "L326",
+      "source_location": "L332",
       "weight": 1.0,
       "source": "src_pages_admin_leads_leaddetailpage_leaddetailpage",
       "target": "src_utils_leadlabels_formatdatetime"
@@ -22463,7 +22505,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "src/pages/admin/my-work/MyWorkSection.tsx",
-      "source_location": "L10",
+      "source_location": "L11",
       "weight": 1.0,
       "source": "src_pages_admin_my_work_myworksection",
       "target": "src_pages_admin_my_work_myworkrow",
@@ -22495,7 +22537,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/pages/admin/my-work/MyWorkSection.tsx",
-      "source_location": "L18",
+      "source_location": "L19",
       "weight": 1.0,
       "source": "src_pages_admin_my_work_myworksection",
       "target": "src_pages_admin_my_work_myworksection_card",
@@ -22505,7 +22547,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/pages/admin/my-work/MyWorkSection.tsx",
-      "source_location": "L256",
+      "source_location": "L279",
       "weight": 1.0,
       "source": "src_pages_admin_my_work_myworksection",
       "target": "src_pages_admin_my_work_myworksection_create",
@@ -22515,7 +22557,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/pages/admin/my-work/MyWorkSection.tsx",
-      "source_location": "L53",
+      "source_location": "L54",
       "weight": 1.0,
       "source": "src_pages_admin_my_work_myworksection",
       "target": "src_pages_admin_my_work_myworksection_myworksection",
@@ -22525,7 +22567,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/pages/admin/my-work/MyWorkSection.tsx",
-      "source_location": "L45",
+      "source_location": "L46",
       "weight": 1.0,
       "source": "src_pages_admin_my_work_myworksection",
       "target": "src_pages_admin_my_work_myworksection_props",
@@ -22535,7 +22577,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/pages/admin/my-work/MyWorkSection.tsx",
-      "source_location": "L31",
+      "source_location": "L32",
       "weight": 1.0,
       "source": "src_pages_admin_my_work_myworksection",
       "target": "src_pages_admin_my_work_myworksection_rows",
@@ -22546,7 +22588,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "src/pages/admin/my-work/MyWorkSection.tsx",
-      "source_location": "L12",
+      "source_location": "L13",
       "weight": 1.0,
       "source": "src_pages_admin_my_work_myworksection",
       "target": "src_pages_admin_my_work_myworktypes",
@@ -22557,7 +22599,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "src/pages/admin/my-work/MyWorkSection.tsx",
-      "source_location": "L12",
+      "source_location": "L13",
       "weight": 1.0,
       "source": "src_pages_admin_my_work_myworksection",
       "target": "src_pages_admin_my_work_myworktypes_outcometarget",
@@ -22568,7 +22610,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "src/pages/admin/my-work/MyWorkSection.tsx",
-      "source_location": "L12",
+      "source_location": "L13",
       "weight": 1.0,
       "source": "src_pages_admin_my_work_myworksection",
       "target": "src_pages_admin_my_work_myworktypes_processpath",
@@ -22579,7 +22621,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "src/pages/admin/my-work/MyWorkSection.tsx",
-      "source_location": "L12",
+      "source_location": "L13",
       "weight": 1.0,
       "source": "src_pages_admin_my_work_myworksection",
       "target": "src_pages_admin_my_work_myworktypes_workitem",
@@ -22590,7 +22632,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "src/pages/admin/my-work/MyWorkSection.tsx",
-      "source_location": "L12",
+      "source_location": "L13",
       "weight": 1.0,
       "source": "src_pages_admin_my_work_myworksection",
       "target": "src_pages_admin_my_work_myworktypes_worktask",
@@ -22601,7 +22643,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "src/pages/admin/my-work/MyWorkSection.tsx",
-      "source_location": "L13",
+      "source_location": "L14",
       "weight": 1.0,
       "source": "src_pages_admin_my_work_myworksection",
       "target": "src_pages_admin_my_work_myworkui",
@@ -22612,7 +22654,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "src/pages/admin/my-work/MyWorkSection.tsx",
-      "source_location": "L13",
+      "source_location": "L14",
       "weight": 1.0,
       "source": "src_pages_admin_my_work_myworksection",
       "target": "src_pages_admin_my_work_myworkui_tasktext",
@@ -22623,7 +22665,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "src/pages/admin/my-work/MyWorkSection.tsx",
-      "source_location": "L11",
+      "source_location": "L12",
       "weight": 1.0,
       "source": "src_pages_admin_my_work_myworksection",
       "target": "src_pages_admin_my_work_outcomemodal",
@@ -22634,7 +22676,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "src/pages/admin/my-work/MyWorkSection.tsx",
-      "source_location": "L14",
+      "source_location": "L15",
       "weight": 1.0,
       "source": "src_pages_admin_my_work_myworksection",
       "target": "src_pages_admin_my_work_usemywork",
@@ -22645,7 +22687,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "src/pages/admin/my-work/MyWorkSection.tsx",
-      "source_location": "L14",
+      "source_location": "L15",
       "weight": 1.0,
       "source": "src_pages_admin_my_work_myworksection",
       "target": "src_pages_admin_my_work_usemywork_usemywork",
@@ -22674,11 +22716,44 @@
       "confidence_score": 1.0
     },
     {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/pages/admin/my-work/MyWorkSection.tsx",
+      "source_location": "L6",
+      "weight": 1.0,
+      "source": "src_pages_admin_my_work_myworksection",
+      "target": "src_services_api_humanizeaxioserror",
+      "confidence_score": 1.0
+    },
+    {
       "relation": "imports_from",
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "src/pages/admin/my-work/MyWorkSection.tsx",
       "source_location": "L7",
+      "weight": 1.0,
+      "source": "src_pages_admin_my_work_myworksection",
+      "target": "src_utils_alerts",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/pages/admin/my-work/MyWorkSection.tsx",
+      "source_location": "L7",
+      "weight": 1.0,
+      "source": "src_pages_admin_my_work_myworksection",
+      "target": "src_utils_alerts_toasterror",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/pages/admin/my-work/MyWorkSection.tsx",
+      "source_location": "L8",
       "weight": 1.0,
       "source": "src_pages_admin_my_work_myworksection",
       "target": "src_utils_leadlabels",
@@ -22689,7 +22764,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "src/pages/admin/my-work/MyWorkSection.tsx",
-      "source_location": "L7",
+      "source_location": "L8",
       "weight": 1.0,
       "source": "src_pages_admin_my_work_myworksection",
       "target": "src_utils_leadlabels_stage_color",
@@ -22700,7 +22775,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "src/pages/admin/my-work/MyWorkSection.tsx",
-      "source_location": "L7",
+      "source_location": "L8",
       "weight": 1.0,
       "source": "src_pages_admin_my_work_myworksection",
       "target": "src_utils_leadlabels_stage_label",
@@ -22711,7 +22786,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "src/pages/admin/my-work/MyWorkSection.tsx",
-      "source_location": "L7",
+      "source_location": "L8",
       "weight": 1.0,
       "source": "src_pages_admin_my_work_myworksection",
       "target": "src_utils_leadlabels_stages",
@@ -22723,7 +22798,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/pages/admin/my-work/MyWorkSection.tsx",
-      "source_location": "L102",
+      "source_location": "L118",
       "weight": 1.0,
       "source": "src_pages_admin_my_work_myworksection_myworksection",
       "target": "src_pages_admin_my_work_myworktypes_processpath"
@@ -22734,7 +22809,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/pages/admin/my-work/MyWorkSection.tsx",
-      "source_location": "L141",
+      "source_location": "L164",
       "weight": 1.0,
       "source": "src_pages_admin_my_work_myworksection_myworksection",
       "target": "src_pages_admin_my_work_myworkui_tasktext"
@@ -22745,10 +22820,32 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/pages/admin/my-work/MyWorkSection.tsx",
-      "source_location": "L59",
+      "source_location": "L60",
       "weight": 1.0,
       "source": "src_pages_admin_my_work_myworksection_myworksection",
       "target": "src_pages_admin_my_work_usemywork_usemywork"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/pages/admin/my-work/MyWorkSection.tsx",
+      "source_location": "L82",
+      "weight": 1.0,
+      "source": "src_pages_admin_my_work_myworksection_myworksection",
+      "target": "src_services_api_humanizeaxioserror"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/pages/admin/my-work/MyWorkSection.tsx",
+      "source_location": "L83",
+      "weight": 1.0,
+      "source": "src_pages_admin_my_work_myworksection_myworksection",
+      "target": "src_utils_alerts_toasterror"
     },
     {
       "relation": "imports_from",
@@ -23165,7 +23262,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/pages/admin/my-work/myWorkTypes.ts",
-      "source_location": "L23",
+      "source_location": "L25",
       "weight": 1.0,
       "source": "src_pages_admin_my_work_myworktypes",
       "target": "src_pages_admin_my_work_myworktypes_mywork",
@@ -23175,7 +23272,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/pages/admin/my-work/myWorkTypes.ts",
-      "source_location": "L33",
+      "source_location": "L35",
       "weight": 1.0,
       "source": "src_pages_admin_my_work_myworktypes",
       "target": "src_pages_admin_my_work_myworktypes_outcometarget",
@@ -23185,7 +23282,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/pages/admin/my-work/myWorkTypes.ts",
-      "source_location": "L37",
+      "source_location": "L39",
       "weight": 1.0,
       "source": "src_pages_admin_my_work_myworktypes",
       "target": "src_pages_admin_my_work_myworktypes_processpath",
@@ -23215,7 +23312,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/pages/admin/my-work/myWorkTypes.ts",
-      "source_location": "L21",
+      "source_location": "L23",
       "weight": 1.0,
       "source": "src_pages_admin_my_work_myworktypes",
       "target": "src_pages_admin_my_work_myworktypes_worktask",
@@ -23258,6 +23355,17 @@
       "relation": "imports_from",
       "context": "import",
       "confidence": "EXTRACTED",
+      "source_file": "src/pages/admin/my-work/myWorkUi.test.ts",
+      "source_location": "L2",
+      "weight": 1.0,
+      "source": "src_pages_admin_my_work_myworkui_test",
+      "target": "src_pages_admin_my_work_myworktypes",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
       "source_file": "src/pages/admin/my-work/useMyWork.ts",
       "source_location": "L3",
       "weight": 1.0,
@@ -23288,11 +23396,22 @@
       "confidence_score": 1.0
     },
     {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/pages/admin/my-work/myWorkUi.test.ts",
+      "source_location": "L2",
+      "weight": 1.0,
+      "source": "src_pages_admin_my_work_myworkui_test",
+      "target": "src_pages_admin_my_work_myworktypes_worktask",
+      "confidence_score": 1.0
+    },
+    {
       "relation": "references",
       "context": "generic_arg",
       "confidence": "EXTRACTED",
       "source_file": "src/pages/admin/my-work/myWorkTypes.ts",
-      "source_location": "L28",
+      "source_location": "L30",
       "weight": 1.0,
       "source": "src_pages_admin_my_work_myworktypes_mywork",
       "target": "src_utils_leadlabels_leadstage",
@@ -23307,6 +23426,38 @@
       "weight": 1.0,
       "source": "src_pages_admin_my_work_usemywork",
       "target": "src_pages_admin_my_work_myworktypes_mywork",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/pages/admin/my-work/myWorkUi.test.ts",
+      "source_location": "L3",
+      "weight": 1.0,
+      "source": "src_pages_admin_my_work_myworkui_test",
+      "target": "src_pages_admin_my_work_myworkui",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/pages/admin/my-work/myWorkUi.test.ts",
+      "source_location": "L3",
+      "weight": 1.0,
+      "source": "src_pages_admin_my_work_myworkui_test",
+      "target": "src_pages_admin_my_work_myworkui_tasktext",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/pages/admin/my-work/myWorkUi.test.ts",
+      "source_location": "L5",
+      "weight": 1.0,
+      "source": "src_pages_admin_my_work_myworkui_test",
+      "target": "src_pages_admin_my_work_myworkui_test_call",
       "confidence_score": 1.0
     },
     {
@@ -23347,7 +23498,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/pages/admin/my-work/myWorkUi.ts",
-      "source_location": "L13",
+      "source_location": "L17",
       "weight": 1.0,
       "source": "src_pages_admin_my_work_myworkui_tasktext",
       "target": "src_utils_leadlabels_timeago"
@@ -29775,5 +29926,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "9bec458a97dfc5fd99f0b0e944e648712d196b18"
+  "built_at_commit": "77da0c9e14e4a37dec4eec9ad8e1b0534c646c58"
 }

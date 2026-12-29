@@ -36,5 +36,12 @@
   "34": "api.test.ts",
   "35": "sw.ts",
   "36": "tailwind.config.js",
-  "37": "vite.config.ts"
+  "37": "vite.config.ts",
+  "38": "alertConfirm",
+  "39": "toastSuccess",
+  "40": "App.tsx",
+  "41": "ConnectionsSection.tsx",
+  "42": "LeadPropertyPicker.tsx",
+  "43": "FileUpload.tsx",
+  "44": "ConfigurationPage.tsx"
 }

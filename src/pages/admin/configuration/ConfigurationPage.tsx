@@ -2,20 +2,22 @@ import { useState, useEffect } from 'react';
 import { Can } from '../../../components/common/Can';
 import { useForm } from 'react-hook-form';
 import api, { humanizeAxiosError, resolveFileUrl } from '../../../services/api';
-import { Save, Building, Phone, Mail, Globe, Upload, Share2, MessageCircle, Bot, CalendarClock, BellRing, AlarmClock, BookOpen, ShieldAlert, PlugZap, KeyRound, MapPin, Clock, type LucideIcon } from 'lucide-react';
+import { Save, Building, Phone, Mail, Globe, Upload, Share2, MessageCircle, Bot, CalendarClock, BellRing, AlarmClock, BookOpen, ShieldAlert, PlugZap, KeyRound, Landmark, MapPin, Clock, type LucideIcon } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import { alertError, alertConfirm, toastSuccess, toastError } from '../../../utils/alerts';
 import WhatsappLinesSection from './WhatsappLinesSection';
 import AgentSettingsSection, { type AgentView } from './AgentSettingsSection';
 import IntegrationsSection from './IntegrationsSection';
 import ConnectionsSection from './ConnectionsSection';
+import CreditInstitutionsSection from './CreditInstitutionsSection';
 
-type ConfigTab = 'empresa' | 'contacto' | 'whatsapp' | 'connections' | 'integrations' | AgentView;
+type ConfigTab = 'empresa' | 'contacto' | 'credit' | 'whatsapp' | 'connections' | 'integrations' | AgentView;
 
 /** Tabs de Configuración, agrupadas por tema. */
 const CONFIG_TABS: { id: ConfigTab; label: string; shortLabel: string; icon: LucideIcon }[] = [
   { id: 'empresa', label: 'Empresa', shortLabel: 'Empresa', icon: Building },
   { id: 'contacto', label: 'Contacto y redes', shortLabel: 'Contacto', icon: Share2 },
+  { id: 'credit', label: 'Créditos', shortLabel: 'Créditos', icon: Landmark },
   { id: 'whatsapp', label: 'Líneas de WhatsApp', shortLabel: 'WhatsApp', icon: MessageCircle },
   { id: 'agent', label: 'Agente IA', shortLabel: 'Agente', icon: Bot },
   { id: 'schedule', label: 'Agenda de visitas', shortLabel: 'Agenda', icon: CalendarClock },
@@ -521,6 +523,7 @@ export const ConfigurationPage = () => {
         <div className={activeTab === 'whatsapp' ? 'block' : 'hidden'}>
           <WhatsappLinesSection />
         </div>
+        {activeTab === 'credit' && <CreditInstitutionsSection />}
         {activeTab === 'connections' && <ConnectionsSection />}
         {activeTab === 'integrations' && <IntegrationsSection />}
         <div className={isAgentTab ? 'block' : 'hidden'}>
