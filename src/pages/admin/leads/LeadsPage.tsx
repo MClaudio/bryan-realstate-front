@@ -18,7 +18,7 @@ import {
   type LeadStage,
 } from '../../../utils/leadLabels';
 import { confirmAndDeleteLead } from './deleteLead';
-import HumanQueueSection, { type HumanQueue } from './HumanQueueSection';
+import HumanQueueSection, { type HumanQueue, type LeadAttention } from './HumanQueueSection';
 
 export interface LeadListItem {
   id: string;
@@ -33,6 +33,7 @@ export interface LeadListItem {
   /** Asesor que lleva el chat (el asignado en Chatwoot o el del lead). */
   advisorName?: string | null;
   unattended: boolean;
+  attention?: LeadAttention | null;
   identity: { kind: string; externalId: string; displayName: string | null; username: string | null };
   property: { id: string; code: string } | null;
   assignedUser: { id: string; firstName: string; lastName: string } | null;
@@ -54,6 +55,19 @@ const advisorLabel = (lead: LeadListItem) => {
   const name = lead.advisorName ?? lead.assignedUser?.firstName;
   return name ? `asesor: ${name}` : 'asesor';
 };
+
+/** Rojo: el cliente espera respuesta. Naranja: ya se le respondió y hay que retomarlo. */
+const isIdle = (lead: LeadListItem) => lead.attention?.kind === 'RETOMAR';
+
+function AttentionBadge({ lead }: { lead: LeadListItem }) {
+  if (!lead.unattended) return null;
+  const ago = lead.attention ? ` · ${timeAgo(lead.attention.since)}` : '';
+  return (
+    <span className={`text-[11px] px-1.5 py-0.5 rounded ${isIdle(lead) ? 'bg-orange-100 text-orange-800' : 'bg-red-100 text-red-700'}`}>
+      {isIdle(lead) ? 'retomar' : 'sin responder'}{ago}
+    </span>
+  );
+}
 
 const showError = (error: unknown) => {
   const { title, message } = humanizeAxiosError(error);
@@ -211,6 +225,14 @@ export default function LeadsPage() {
   };
 
   const unattendedCount = items.filter((i) => i.unattended).length;
+  const idleCount = items.filter((i) => i.unattended && isIdle(i)).length;
+  const unansweredCount = unattendedCount - idleCount;
+  const attentionSummary = [
+    unansweredCount > 0 && `${unansweredCount} sin responder`,
+    idleCount > 0 && `${idleCount} por retomar (ya se les respondió y no volvieron a escribir)`,
+  ].filter(Boolean).join(' y ');
+  const queueTotal = queue ? queue.pendingCount + queue.answeredCount : 0;
+  const queueAlerts = queue ? (queue.attentionCount ?? queue.pendingCount) : 0;
 
   const onDrop = (e: DragEvent<HTMLDivElement>, stage: LeadStage) => {
     e.preventDefault();
@@ -231,7 +253,7 @@ export default function LeadsPage() {
           {list.map((lead) => (
             <Link key={lead.id} to={`/admin/leads/${lead.id}`} draggable={canEdit}
               onDragStart={() => setDragId(lead.id)}
-              className={`block bg-white rounded-lg border p-3 text-sm hover:shadow-md transition ${lead.unattended ? 'border-red-300' : 'border-gray-200'} ${dragId === lead.id ? 'opacity-50' : ''}`}>
+              className={`block bg-white rounded-lg border p-3 text-sm hover:shadow-md transition ${lead.unattended ? (isIdle(lead) ? 'border-orange-300' : 'border-red-300') : 'border-gray-200'} ${dragId === lead.id ? 'opacity-50' : ''}`}>
               <div className="flex justify-between gap-2">
                 <span className="font-medium text-gray-800 truncate">{lead.displayName}</span>
                 <span className="text-xs text-gray-400 shrink-0">{timeAgo(lead.lastMessageAt ?? lead.firstContactAt)}</span>
@@ -239,7 +261,7 @@ export default function LeadsPage() {
               <div className="flex flex-wrap gap-1 mt-1">
                 <span className={`text-[11px] px-1.5 py-0.5 rounded ${CHANNEL_BADGE[lead.source]}`}>{CHANNEL_LABEL[lead.source]}</span>
                 {lead.property && <span className="text-[11px] px-1.5 py-0.5 rounded bg-gray-100 text-gray-700">{lead.property.code}</span>}
-                {lead.unattended && <span className="text-[11px] px-1.5 py-0.5 rounded bg-red-100 text-red-700">sin atender</span>}
+                <AttentionBadge lead={lead} />
                 {lead.botPaused && <span className="text-[11px] px-1.5 py-0.5 rounded bg-yellow-50 text-yellow-700">{advisorLabel(lead)}</span>}
               </div>
               {lead.lastMessage?.content && (
@@ -304,9 +326,14 @@ export default function LeadsPage() {
         <button {...tabProps('embudo')}>Embudo</button>
         <button {...tabProps('asesor')}>
           Con asesor
-          {queue && queue.pendingCount > 0 && (
-            <span className="min-w-5 px-1.5 py-0.5 rounded-full bg-red-600 text-white text-xs text-center">
-              {queue.pendingCount}<span className="sr-only"> pendientes de contestar</span>
+          {queue && (
+            <span className="min-w-5 px-1.5 py-0.5 rounded-full bg-gray-200 text-gray-700 text-xs text-center">
+              {queueTotal}<span className="sr-only"> chats con un asesor</span>
+            </span>
+          )}
+          {queueAlerts > 0 && (
+            <span title="Llevan más de 2 horas sin atender" className="px-1.5 py-0.5 rounded-full bg-red-600 text-white text-xs flex items-center gap-1">
+              <AlertTriangle size={12} aria-hidden /> {queueAlerts}<span className="sr-only"> llevan más de 2 horas sin atender</span>
             </span>
           )}
         </button>
@@ -315,7 +342,8 @@ export default function LeadsPage() {
       <div role="tabpanel" id="leads-panel" aria-labelledby={`leads-tab-${tab}`}>
       {tab === 'embudo' && unattendedCount > 0 && !unattended && (
         <button type="button" onClick={() => setUnattended(true)} className="w-full mb-4 flex items-center gap-2 p-3 rounded-lg bg-red-50 border border-red-200 text-red-800 text-sm text-left">
-          <AlertTriangle size={18} /> {unattendedCount} lead(s) llevan más de 2 horas sin respuesta. Ver solo esos.
+          <AlertTriangle size={18} /> 
+          <span>Más de 2 horas sin atender: {attentionSummary}. <span className="underline">Ver solo esos</span></span>
         </button>
       )}
 
@@ -371,10 +399,11 @@ export default function LeadsPage() {
             </thead>
             <tbody>
               {items.map((lead) => (
-                <tr key={lead.id} className={`border-b last:border-0 ${lead.unattended ? 'bg-red-50/50' : ''}`}>
+                <tr key={lead.id} className={`border-b last:border-0 ${lead.unattended ? (isIdle(lead) ? 'bg-orange-50/50' : 'bg-red-50/50') : ''}`}>
                   <td className="py-2 px-4">
                     <Link to={`/admin/leads/${lead.id}`} className="font-medium text-blue-700 hover:underline">{lead.displayName}</Link>
                     <p className="text-xs text-gray-400">{lead.refCode}</p>
+                    <AttentionBadge lead={lead} />
                   </td>
                   <td className="py-2 px-4"><span className={`text-xs px-2 py-0.5 rounded ${CHANNEL_BADGE[lead.source]}`}>{CHANNEL_LABEL[lead.source]}</span></td>
                   <td className="py-2 px-4">

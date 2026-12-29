@@ -19,7 +19,7 @@ import { confirmAndDeleteLead } from './deleteLead';
 import LeadPropertyPicker from './LeadPropertyPicker';
 import { propertyLabel } from './propertyOption';
 import AppointmentModal from '../appointments/AppointmentModal';
-import { STATUS_BADGE, STATUS_LABEL, type Advisor, type AppointmentStatus } from '../appointments/appointmentTypes';
+import { STATUS_BADGE, STATUS_LABEL, formatEc, type Advisor, type AppointmentStatus } from '../appointments/appointmentTypes';
 
 interface Conversation {
   id: string;
@@ -113,8 +113,12 @@ const EVENT_LABEL: Record<string, string> = {
   recordatorio: 'Recordatorio de visita',
   seguimiento: 'Seguimiento enviado',
   seguimiento_fallido: 'Seguimiento fallido',
-  seguimiento_asesor: 'Lead frío: aviso al asesor',
+  seguimiento_asesor: 'Seguimiento: aviso al asesor',
+  seguimiento_acordado: 'Seguimiento acordado con el cliente',
+  llamada_prometida: 'Pidió una llamada: aviso al asesor',
+  llamada_hecha: 'Llamada hecha',
   seguimiento_respuesta: 'Respuesta al seguimiento',
+  alerta_sin_atender: 'Más de 2 h sin atender: aviso al asesor',
   seguimiento_asesor_manual: 'Seguimiento del asesor',
 };
 
@@ -131,6 +135,7 @@ const PAUSE_REASON: Record<string, string> = {
   asesor_whatsapp: 'Un asesor respondió desde WhatsApp',
   etiqueta_humano: 'Etiqueta «humano» en Chatwoot',
   quiere_vender: 'Quiere vender su propiedad: espera a un asesor',
+  oferta_concreta: 'Hizo una oferta: espera a un asesor',
 };
 const FOLLOWUP_ANSWER: Record<string, string> = {
   interesado: 'Sí, cuéntame más',
@@ -171,7 +176,12 @@ const describeEvent = (e: LeadDetail['events'][number]): string => {
   }
   if (e.type === 'seguimiento') return `N.º ${String(d.numero ?? 1)}${d.texto ? ` · ${String(d.texto).slice(0, 90)}…` : ''}`;
   if (e.type === 'seguimiento_fallido') return String(d.error ?? '');
-  if (e.type === 'seguimiento_asesor') return `Sin actividad hace ${String(d.dias ?? '?')} días`;
+  if (e.type === 'seguimiento_acordado') return d.para ? formatEc(String(d.para)) : '';
+  if (e.type === 'llamada_prometida') return [d.para ? formatEc(String(d.para)) : '', d.motivo].filter(Boolean).join(' · ');
+  if (e.type === 'seguimiento_asesor') return d.acordado ? 'El asistente no pudo escribirle el día acordado' : `Sin actividad hace ${String(d.dias ?? '?')} días`;
+  if (e.type === 'alerta_sin_atender') {
+    return `${d.tipo === 'RETOMAR' ? 'Sin movimiento' : 'El cliente espera respuesta'}${d.desde ? ` desde ${formatDateTime(String(d.desde))}` : ''}`;
+  }
   if (e.type === 'seguimiento_respuesta') return FOLLOWUP_ANSWER[String(d.respuesta)] ?? String(d.respuesta ?? '');
   if (e.type === 'enlace_ref') return String(d.ref ?? '');
   if (e.type === 'propiedad' || e.type === 'propiedad_interes') {
